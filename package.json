@@ -1,0 +1,35 @@
+{
+  "name": "csds-393-group-17-rest-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/one-and-only/CSDS-393-Group-17-REST-API.git"
+  },
+  "keywords": [],
+  "author": "CSDS 393 Team 17",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/one-and-only/CSDS-393-Group-17-REST-API/issues"
+  },
+  "homepage": "https://github.com/one-and-only/CSDS-393-Group-17-REST-API#readme",
+  "dependencies": {
+    "@aurora-interactive/oas-fastify": "^5.0.0",
+    "@node-rs/argon2": "^2.0.2",
+    "@prisma/adapter-mariadb": "^7.3.0",
+    "@prisma/client": "^7.3.0",
+    "fastify": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.1.0",
+    "dotenv": "^17.2.3",
+    "prisma": "^7.3.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Category {
+  category_id          Int     @id @default(autoincrement())
+  category_name        String  @unique(map: "category_name") @db.VarChar(50)
+  category_weight      Int     @default(1)
+  category_description String? @db.Text
+}
+
+model school {
+  school_id                                         BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  school_name                                       String         @db.Text
+  school_admin_id                                   BigInt?        @db.UnsignedBigInt
+  school_admin_school_school_admin_idToschool_admin school_admin?  @relation("school_school_admin_idToschool_admin", fields: [school_admin_id], references: [school_admin_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_school_admin")
+  school_admin_school_admin_school_idToschool       school_admin[] @relation("school_admin_school_idToschool")
+  users                                             users[]
+
+  @@index([school_admin_id], map: "fk_school_admin")
+}
+
+model school_admin {
+  school_admin_id                             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name                                  String   @db.Text
+  last_name                                   String   @db.Text
+  school_id                                   BigInt   @db.UnsignedBigInt
+  username                                    String   @unique(map: "username") @db.VarChar(255)
+  password                                    String   @db.VarChar(255)
+  school_school_school_admin_idToschool_admin school[] @relation("school_school_admin_idToschool_admin")
+  school_school_admin_school_idToschool       school   @relation("school_admin_school_idToschool", fields: [school_id], references: [school_id], onUpdate: Restrict, map: "school_admin_ibfk_1")
+
+  @@index([school_id], map: "school_id")
+}
+
+model users {
+  user_id    BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name String @db.Text
+  last_name  String @db.Text
+  school_id  BigInt @db.UnsignedBigInt
+  username   String @unique(map: "username") @db.VarChar(255)
+  password   String @db.VarChar(255)
+  school     school @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
+
+  @@index([school_id], map: "school_id")
+}
