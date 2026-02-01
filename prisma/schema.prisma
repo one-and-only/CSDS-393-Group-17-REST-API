@@ -18,6 +18,7 @@ model school {
   school_id                                         BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
   school_name                                       String         @db.Text
   school_admin_id                                   BigInt?        @db.UnsignedBigInt
+  school_name_shorthand                             String?        @db.VarChar(255)
   school_admin_school_school_admin_idToschool_admin school_admin?  @relation("school_school_admin_idToschool_admin", fields: [school_admin_id], references: [school_admin_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_school_admin")
   school_admin_school_admin_school_idToschool       school_admin[] @relation("school_admin_school_idToschool")
   users                                             users[]
@@ -39,13 +40,15 @@ model school_admin {
 }
 
 model users {
-  user_id    BigInt @id @default(autoincrement()) @db.UnsignedBigInt
-  first_name String @db.Text
-  last_name  String @db.Text
-  school_id  BigInt @db.UnsignedBigInt
-  username   String @unique(map: "username") @db.VarChar(255)
-  password   String @db.VarChar(255)
-  school     school @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
+  user_id      BigInt  @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name   String  @db.Text
+  last_name    String  @db.Text
+  school_id    BigInt  @db.UnsignedBigInt
+  username     String  @unique(map: "username") @db.VarChar(255)
+  password     String  @db.VarChar(255)
+  access_token String? @db.Char(128)
+  email        String  @db.VarChar(255)
+  school       school  @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
 
   @@index([school_id], map: "school_id")
 }

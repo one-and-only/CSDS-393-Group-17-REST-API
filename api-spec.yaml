@@ -42,3 +42,48 @@ paths:
         
         '401':
           description: Invalid credentials
+
+  /signup:
+    post:
+      summary: Signup the given user
+      operationId: userSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - school
+                - username
+                - email
+                - password
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                school:
+                  type: string
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: A successful registration with an access token that can be used as authentication on other authenticated endpoints
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - accessToken
+                properties:
+                  accessToken:
+                    type: string
+        '400':
+          description: Bad request, input validation failed

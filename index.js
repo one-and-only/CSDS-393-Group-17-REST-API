@@ -5,7 +5,7 @@ import { prisma } from './lib/prisma.js'
 
 import * as UserFuctions from "./UserFunctions.js";
 
-// workaround for fastify
+// workaround for fastify spec -> route registrar
 spec.$id = '$';
 
 const fastify = Fastify({
@@ -13,7 +13,8 @@ const fastify = Fastify({
 });
 
 const handler = {
-    userLogin: UserFuctions.loginHandler
+    userLogin: UserFuctions.loginHandler,
+    userSignup: UserFuctions.signupHandler
 };
 
 fastify.register(oasFastify, { spec, handler });
