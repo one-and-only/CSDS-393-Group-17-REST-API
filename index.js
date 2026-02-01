@@ -1,9 +1,12 @@
 import Fastify from 'fastify'
-import spec from "./api-spec.json" with { type: "json" }
 import oasFastify from '@aurora-interactive/oas-fastify';
 import { prisma } from './lib/prisma.js'
+import { load as yamlLoad } from 'js-yaml';
+import { readFileSync } from 'node:fs';
 
 import * as UserFuctions from "./UserFunctions.js";
+
+const spec = yamlLoad(readFileSync("./api-spec.yaml"))
 
 // workaround for fastify spec -> route registrar
 spec.$id = '$';
