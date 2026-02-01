@@ -43,6 +43,8 @@
   },
   "exclude": [
     "node_modules",
-    "cypress"
+    "cypress",
+    "./cypress.config.ts",
+    "./prisma.config.ts"
   ]
 }
