@@ -6,3 +6,6 @@ node_modules**
 prisma.config.js
 lib/prisma.js
 api-spec.json
+cypress/**.js
+cypress/**.map
+cypress/**.d.ts
