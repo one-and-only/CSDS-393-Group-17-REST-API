@@ -18,6 +18,7 @@ model school {
   school_id                                         BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
   school_name                                       String         @db.Text
   school_admin_id                                   BigInt?        @db.UnsignedBigInt
+  school_name_shorthand                             String?        @db.VarChar(255)
   school_admin_school_school_admin_idToschool_admin school_admin?  @relation("school_school_admin_idToschool_admin", fields: [school_admin_id], references: [school_admin_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_school_admin")
   school_admin_school_admin_school_idToschool       school_admin[] @relation("school_admin_school_idToschool")
   users                                             users[]

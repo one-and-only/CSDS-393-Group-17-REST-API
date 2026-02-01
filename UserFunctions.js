@@ -1,12 +1,13 @@
 import { hash as passwordHash, verify as verifyPassword } from "@node-rs/argon2";
+import { randomBytes } from "node:crypto";
 
 export async function loginHandler(request, reply, fastify) {
     const { username, password } = request.body;
 
-    const user = await prisma.users.findFirst({
-        include: {
+    const user = await fastify.prisma.users.findFirst({
+        select: {
             password: true,
-            accessToken: true
+            access_token: true
         },
         where: {
             username: username
@@ -25,5 +26,39 @@ export async function loginHandler(request, reply, fastify) {
 
     return {
         accessToken: user.accessToken
+    };
+}
+
+export async function signupHandler(request, reply, fastify) {
+    const { firstName, lastName, school: schoolString, username, email, password } = request.body;
+
+    const schoolIdFromString = await fastify.prisma.school.findFirst({
+        select: {
+            school_id: true
+        },
+        where: {
+            school_name: schoolString
+        }
+    });
+
+    if (schoolIdFromString === null) {
+        res.status(400).send();
+        return;
+    }
+
+    const user = await fastify.prisma.users.create({
+        data: {
+            username,
+            email,
+            password: await passwordHash(password),
+            first_name: firstName,
+            last_name: lastName,
+            school_id: schoolIdFromString.school_id,
+            access_token: randomBytes(64).toString("hex")
+        }
+    });
+
+    return {
+        accessToken: user.access_token
     };
 }
