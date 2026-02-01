@@ -1,4 +1,4 @@
-describe('REST API Spec', () => {
+describe('User Endpoints Unit Tests', () => {
   it('Login fails with invalid credentials', () => {
     cy.request({
       failOnStatusCode: false,
