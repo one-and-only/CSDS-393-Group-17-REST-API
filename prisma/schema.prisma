@@ -45,7 +45,7 @@ model users {
   last_name    String  @db.Text
   school_id    BigInt  @db.UnsignedBigInt
   username     String  @unique(map: "username") @db.VarChar(255)
-  password     String  @db.VarChar(255)
+  password     String  @db.Char(97)
   access_token String? @db.Char(128)
   email        String  @db.VarChar(255)
   school       school  @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")

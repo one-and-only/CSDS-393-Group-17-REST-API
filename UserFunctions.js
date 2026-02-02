@@ -15,17 +15,17 @@ export async function loginHandler(request, reply, fastify) {
     });
 
     if (user == null) {
-        res.status(400).send();
+        reply.status(400).send();
         return;
     }
 
     if (!(await verifyPassword(user.password, password))) {
-        res.status(400).send();
+        reply.status(400).send();
         return;
     }
 
     return {
-        accessToken: user.accessToken
+        accessToken: user.access_token
     };
 }
 
@@ -42,7 +42,7 @@ export async function signupHandler(request, reply, fastify) {
     });
 
     if (schoolIdFromString === null) {
-        res.status(400).send();
+        reply.status(400).send();
         return;
     }
 

@@ -1,7 +1,10 @@
 node_modules**
 /generated/prisma
 .env
+.env.test
 *.map
 prisma.config.js
 lib/prisma.js
-api-spec.json
+cypress/**.js
+cypress/**.map
+cypress/**.d.ts
