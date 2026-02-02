@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import * as UserFuctions from "./UserFunctions.js";
 
-const spec = yamlLoad(readFileSync("./api-spec.yaml"))
+const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
 // workaround for fastify spec -> route registrar
 spec.$id = '$';
