@@ -1,4 +1,29 @@
 describe('User Endpoints Unit Tests', () => {
+  it('Login fails with non-existent credentials', () => {
+    cy.request({
+      failOnStatusCode: false,
+      method: "POST",
+      body: {},
+      url: "login"
+    }).then(response => {
+      expect(response.status).to.equal(400, "Login should have failed with HTTP 400; different code was found instead!")
+    })
+  })
+
+  it('Login fails with valid username but wrong password', () => {
+    cy.request({
+      failOnStatusCode: false,
+      method: "POST",
+      body: {
+        username: "UnitTester",
+        password: "invalidPassword123"
+      },
+      url: "login"
+    }).then(response => {
+      expect(response.status).to.equal(400, "Login should have failed with HTTP 400; different code was found instead!")
+    })
+  })
+
   it('Login fails with invalid credentials', () => {
     cy.request({
       failOnStatusCode: false,
