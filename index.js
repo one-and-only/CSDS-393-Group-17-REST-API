@@ -4,7 +4,7 @@ import { prisma } from './lib/prisma.js'
 import { load as yamlLoad } from 'js-yaml';
 import { readFileSync } from 'node:fs';
 
-import * as UserFuctions from "./UserFunctions.js";
+import * as UserFuctions from "./routes/UserFunctions.js";
 
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
