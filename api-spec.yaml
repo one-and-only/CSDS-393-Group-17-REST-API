@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
-  title: Echo API
-  description: A simple API that echoes the input data received.
+  title: Sensei Productivity API
+  description: REST API for the Sensei Productivity social media app.
   version: 1.0.0
 servers:
   - url: https://api.example.com/v1
@@ -87,3 +87,313 @@ paths:
                     type: string
         '400':
           description: Bad request, input validation failed
+
+  # ==================== USER PROFILE ====================
+
+  /api/v1/users/me:
+    get:
+      summary: Get the currently authenticated user's profile
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The authenticated user's profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/users/{id}:
+    get:
+      summary: Get a user's public profile by ID
+      operationId: getUserById
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The user's profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - user profile is private and you are not friends
+        '404':
+          description: User not found
+
+    patch:
+      summary: Update a user's profile (own profile only)
+      operationId: updateUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                username:
+                  type: string
+      responses:
+        '200':
+          description: Successfully updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request - validation failed or username taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - cannot update another user's profile
+        '404':
+          description: User not found
+
+    delete:
+      summary: Soft delete a user account (own account only)
+      operationId: deleteUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted user account
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - cannot delete another user's account
+        '404':
+          description: User not found
+
+  # ==================== CATEGORIES ====================
+
+  /api/v1/categories:
+    get:
+      summary: List all categories
+      operationId: listCategories
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of all categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+    post:
+      summary: Create a new category (school admins only)
+      operationId: createCategory
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - categoryName
+              properties:
+                categoryName:
+                  type: string
+                  maxLength: 50
+                categoryWeight:
+                  type: integer
+                  default: 1
+                categoryDescription:
+                  type: string
+      responses:
+        '201':
+          description: Successfully created category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: Bad request - validation failed or category name taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can create categories
+
+  /api/v1/categories/{id}:
+    patch:
+      summary: Update a category (school admins only)
+      operationId: updateCategory
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoryName:
+                  type: string
+                  maxLength: 50
+                categoryWeight:
+                  type: integer
+                categoryDescription:
+                  type: string
+      responses:
+        '200':
+          description: Successfully updated category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: Bad request - validation failed or category name taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can update categories
+        '404':
+          description: Category not found
+
+    delete:
+      summary: Delete a category (school admins only)
+      operationId: deleteCategory
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted category
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can delete categories
+        '404':
+          description: Category not found
+
+  # ==================== SCHOOLS ====================
+
+  /api/v1/schools:
+    get:
+      summary: List all schools with user counts
+      operationId: listSchools
+      responses:
+        '200':
+          description: List of all schools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SchoolWithCount'
+
+  /api/v1/schools/{id}:
+    get:
+      summary: Get a school's details by ID
+      operationId: getSchoolById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The school's details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchoolWithCount'
+        '404':
+          description: School not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token returned from login/signup
+
+  schemas:
+    User:
+      type: object
+      properties:
+        userId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+
+    Category:
+      type: object
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        categoryWeight:
+          type: integer
+        categoryDescription:
+          type: string
+
+    SchoolWithCount:
+      type: object
+      properties:
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+        schoolNameShorthand:
+          type: string
+        userCount:
+          type: integer
