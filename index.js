@@ -1,6 +1,6 @@
-import Fastify from 'fastify'
+import Fastify from 'fastify';
 import oasFastify from '@aurora-interactive/oas-fastify';
-import { prisma } from './lib/prisma.js'
+import { prisma } from './lib/prisma.js';
 import { load as yamlLoad } from 'js-yaml';
 import { readFileSync } from 'node:fs';
 
