@@ -39,14 +39,7 @@ describe('User Endpoints Unit Tests', () => {
   })
 
   it('Login succeeds with test user credentials', () => {
-    cy.request({
-      method: "POST",
-      body: {
-        username: "UnitTester",
-        password: "unitTester"
-      },
-      url: "login"
-    }).then(response => {
+    cy.request("POST", "login", { username: "UnitTester", password: "unitTester" }).then(response => {
       expect(response.status).to.equal(200, "Login should have succeeded; failed on login status return code check!")
       expect(response.body).to.haveOwnProperty(
         "accessToken",
