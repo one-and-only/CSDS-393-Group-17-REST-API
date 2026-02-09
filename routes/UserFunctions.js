@@ -62,3 +62,23 @@ export async function signupHandler(request, reply, fastify) {
         accessToken: user.access_token
     };
 }
+
+export async function getCurrentUserHandler(request, reply, fastify) {
+    reply.status(401);
+    return;
+}
+
+export async function getUserByIdHandler(request, reply, fastify) {
+    reply.status(401);
+    return;
+}
+
+export async function updateUserHandler(request, reply, fastify) {
+    reply.status(401);
+    return;
+}
+
+export async function deleteUserHandler(request, reply, fastify) {
+    reply.status(401);
+    return;
+}
