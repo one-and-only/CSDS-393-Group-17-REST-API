@@ -1,6 +1,32 @@
 import { hash as passwordHash, verify as verifyPassword } from "@node-rs/argon2";
 import { randomBytes } from "node:crypto";
 
+async function getUserProfile(prisma, userId = null, accessToken = null) {
+    return await prisma.users.findFirst({
+        include: {
+            school: true
+        },
+        // TODO: optimize this section to minimize data transfer
+        // Ex: we don't need to select *all* of the school info
+        // and *all* of the user info
+        // but Prisma ORM doesn't currently allow both `select` and `include` at the same time
+
+        // select: {
+        //     user_id: true,
+        //     username: true,
+        //     first_name: true,
+        //     last_name: true,
+        //     email: true,
+        //     school_id: true,
+        //     school_name: true
+        // },
+        where: {
+            access_token: accessToken !== null ? accessToken : undefined,
+            userId: userId !== null ? userId : undefined
+        }
+    });
+}
+
 export async function loginHandler(request, reply, fastify) {
     const { username, password } = request.body;
 
@@ -64,28 +90,8 @@ export async function signupHandler(request, reply, fastify) {
 }
 
 export async function getCurrentUserHandler(request, reply, fastify) {
-    const user = await fastify.prisma.users.findFirst({
-        include: {
-            school: true
-        },
-        // TODO: optimize this section to minimize data transfer
-        // Ex: we don't need to select *all* of the school info
-        // and *all* of the user info
-        // but Prisma ORM doesn't currently allow both `select` and `include` at the same time
-
-        // select: {
-        //     user_id: true,
-        //     username: true,
-        //     first_name: true,
-        //     last_name: true,
-        //     email: true,
-        //     school_id: true,
-        //     school_name: true
-        // },
-        where: {
-            access_token: (request.headers.authorization ?? "        ").substring(7) // raw Authorization header to just the token part
-        }
-    });
+    const accessToken = (request.headers.authorization ?? "        ").substring(7); // raw Authorization header to just the token part
+    const user = await getUserProfile(fastify.prisma, null, accessToken);
 
     if (user === null) {
         reply.status(401);
