@@ -16,8 +16,12 @@ const fastify = Fastify({
 });
 
 const handler = {
-    userLogin: UserFuctions.loginHandler,
-    userSignup: UserFuctions.signupHandler
+  userLogin: UserFuctions.loginHandler,
+  userSignup: UserFuctions.signupHandler,
+  getCurrentUser: UserFuctions.getCurrentUserHandler,
+  getUserById: UserFuctions.getUserByIdHandler,
+  updateUser: UserFuctions.updateUserHandler,
+  deleteUser: UserFuctions.deleteUserHandler,
 };
 
 fastify.register(oasFastify, { spec, handler });

@@ -8,10 +8,11 @@ datasource db {
 }
 
 model Category {
-  category_id          Int     @id @default(autoincrement())
-  category_name        String  @unique(map: "category_name") @db.VarChar(50)
-  category_weight      Int     @default(1)
-  category_description String? @db.Text
+  category_id          Int             @id @default(autoincrement())
+  category_name        String          @unique(map: "category_name") @db.VarChar(50)
+  category_weight      Int             @default(1)
+  category_description String?         @db.Text
+  User_Activity        User_Activity[]
 }
 
 model school {
@@ -40,15 +41,30 @@ model school_admin {
 }
 
 model users {
-  user_id      BigInt  @id @default(autoincrement()) @db.UnsignedBigInt
-  first_name   String  @db.Text
-  last_name    String  @db.Text
-  school_id    BigInt  @db.UnsignedBigInt
-  username     String  @unique(map: "username") @db.VarChar(255)
-  password     String  @db.Char(97)
-  access_token String? @db.Char(128)
-  email        String  @db.VarChar(255)
-  school       school  @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
+  user_id         BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name      String          @db.VarChar(255)
+  last_name       String          @db.VarChar(255)
+  school_id       BigInt          @db.UnsignedBigInt
+  username        String          @unique(map: "username") @db.VarChar(255)
+  password        String          @db.Char(97)
+  access_token    String?         @db.Char(128)
+  email           String          @db.VarChar(255)
+  is_soft_deleted Boolean         @default(false)
+  User_Activity   User_Activity[]
+  school          school          @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
 
   @@index([school_id], map: "school_id")
+}
+
+model User_Activity {
+  activity_id              Int       @id @default(autoincrement())
+  user_id                  BigInt    @db.UnsignedBigInt
+  category_name            String    @db.VarChar(50)
+  activity_start_timestamp DateTime? @default(now()) @db.Timestamp(0)
+  details                  String?   @db.Text
+  users                    users     @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
+  Category                 Category  @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
+
+  @@index([category_name], map: "category_name")
+  @@index([user_id], map: "user_id")
 }

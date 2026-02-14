@@ -1,6 +1,33 @@
 import { hash as passwordHash, verify as verifyPassword } from "@node-rs/argon2";
 import { randomBytes } from "node:crypto";
 
+async function getUserProfile(prisma, userId = null, accessToken = null) {
+    return await prisma.users.findFirst({
+        include: {
+            school: true
+        },
+        // TODO: optimize this section to minimize data transfer
+        // Ex: we don't need to select *all* of the school info
+        // and *all* of the user info
+        // but Prisma ORM doesn't currently allow both `select` and `include` at the same time
+
+        // select: {
+        //     user_id: true,
+        //     username: true,
+        //     first_name: true,
+        //     last_name: true,
+        //     email: true,
+        //     school_id: true,
+        //     school_name: true
+        // },
+        where: {
+            access_token: accessToken !== null ? accessToken : undefined,
+            user_id: userId !== null ? userId : undefined,
+            is_soft_deleted: false
+        }
+    });
+}
+
 export async function loginHandler(request, reply, fastify) {
     const { username, password } = request.body;
 
@@ -61,4 +88,158 @@ export async function signupHandler(request, reply, fastify) {
     return {
         accessToken: user.access_token
     };
+}
+
+export async function getCurrentUserHandler(request, reply, fastify) {
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    const accessToken = request.headers.authorization.substring(7); // raw Authorization header to just the token part
+    const user = await getUserProfile(fastify.prisma, null, accessToken);
+
+    if (user === null) {
+        reply.status(401);
+        return;
+    }
+
+    return {
+        userId: user.user_id,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        schoolId: user.school_id,
+        email: user.email,
+        username: user.username,
+        schoolName: user.school.school_name
+    };
+}
+
+export async function getUserByIdHandler(request, reply, fastify) {
+    const userId = request.params.id;
+    if (typeof userId !== "number") {
+        reply.status(404);
+        return;
+    }
+
+    const user = await getUserProfile(fastify.prisma, userId, null);
+    if (user === null) {
+        reply.status(404);
+        return;
+    }
+
+    return {
+        userId: user.user_id,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        schoolId: user.school_id,
+        email: user.email,
+        username: user.username,
+        schoolName: user.school.school_name
+    };
+}
+
+export async function updateUserHandler(request, reply, fastify) {
+    if (typeof request.params.id !== "number") {
+        reply.status(404);
+        return;
+    }
+
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    // check for empty body
+    // empty body means there's nothing to update
+    if (Object.keys(request.body).length === 0) {
+        reply.status(400);
+        return;
+    }
+
+    const userInfo = await fastify.prisma.users.findFirst({
+        include: {
+            school: true
+        },
+        where: {
+            access_token: request.headers.authorization.substring(7)
+        }
+    });
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    if (userInfo.user_id != request.params.id) {
+        reply.status(404);
+        return;
+    }
+
+    const targetUsername = request.body.username ?? userInfo.username;
+    const targetFirstName = request.body.firstName ?? userInfo.first_name;
+    const targetLastName = request.body.lastName ?? userInfo.last_name;
+
+    await fastify.prisma.users.update({
+        data: {
+            username: targetUsername,
+            first_name: targetFirstName,
+            last_name: targetLastName
+        },
+        where: {
+            user_id: userInfo.user_id
+        }
+    });
+
+    return {
+        userId: userInfo.user_id,
+        username: targetUsername,
+        firstName: targetFirstName,
+        lastName: targetLastName,
+        email: userInfo.email,
+        schoolId: userInfo.school_id,
+        schoolName: userInfo.school.school_name
+    };
+}
+
+export async function deleteUserHandler(request, reply, fastify) {
+    if (typeof request.params.id !== "number") {
+        reply.status(404);
+        return;
+    }
+
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    const userInfo = await fastify.prisma.users.findFirst({
+        select: {
+            user_id: true,
+        },
+        where: {
+            access_token: request.headers.authorization.substring(7)
+        }
+    });
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    if (userInfo.user_id != request.params.id) {
+        reply.status(404);
+        return;
+    }
+
+    await fastify.prisma.users.update({
+        data: {
+            is_soft_deleted: true
+        },
+        where: {
+            user_id: userInfo.user_id
+        }
+    });
+
+    return;
 }

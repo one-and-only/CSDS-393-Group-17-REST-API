@@ -87,3 +87,154 @@ paths:
                     type: string
         '400':
           description: Bad request, input validation failed
+  
+  /api/v1/users/me:
+    get:
+      summary: Get the currently authenticated user's profile
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The authenticated user's profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+                properties:
+                  userId:
+                    type: integer
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  schoolId:
+                    type: integer
+                  schoolName:
+                    type: string
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/users/{id}:
+    get:
+      summary: Get a user's public profile by ID
+      operationId: getUserById
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The user's profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+                properties:
+                  userId:
+                    type: integer
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  schoolId:
+                    type: integer
+                  schoolName:
+                    type: string
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - user profile is private and you are not friends
+        '404':
+          description: User not found
+
+    patch:
+      summary: Update a user's profile (own profile only)
+      operationId: updateUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                username:
+                  type: string
+      responses:
+        '200':
+          description: Successfully updated user profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+                properties:
+                  userId:
+                    type: integer
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  schoolId:
+                    type: integer
+                  schoolName:
+                    type: string
+        '400':
+          description: Bad request - validation failed or username taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - cannot update another user's profile
+        '404':
+          description: User not found
+
+    delete:
+      summary: Soft delete a user account (own account only)
+      operationId: deleteUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted user account
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - cannot delete another user's account
+        '404':
+          description: User not found
