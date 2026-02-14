@@ -190,7 +190,7 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer invalidBearer"
       },
-      body: {},
+      body: {"username": "Updated"},
       failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(401, "Updating own user profile should have failed with HTTP 401; different code was found instead!");
@@ -204,7 +204,7 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {},
+      body: {"username": "Updated"},
       failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(404, "Updating own user profile should have failed with HTTP 400; different code was found instead!");
@@ -232,7 +232,11 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {}
+      body: {
+        "username": "Updated",
+        "firstName": "updated",
+        "lastName": "updated"
+      }
     }).then(response => {
       expect(response.status).to.equal(200, "Updating own user profile should have succeeded; non-success code was found instead!");
       expect(response.body).to.be.an("object");

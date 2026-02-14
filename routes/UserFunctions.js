@@ -140,8 +140,66 @@ export async function getUserByIdHandler(request, reply, fastify) {
 }
 
 export async function updateUserHandler(request, reply, fastify) {
-    reply.status(401);
-    return;
+    if (typeof request.params.id !== "number") {
+        reply.status(404);
+        return;
+    }
+
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    // check for empty body
+    // empty body means there's nothing to update
+    if (Object.keys(request.body).length === 0) {
+        reply.status(400);
+        return;
+    }
+
+    const userInfo = await fastify.prisma.users.findFirst({
+        include: {
+            school: true
+        },
+        where: {
+            access_token: request.headers.authorization.substring(7)
+        }
+    });
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    if (userInfo.user_id != request.params.id) {
+        reply.status(404);
+        return;
+    }
+
+    const targetUsername = request.body.username ?? userInfo.username;
+    const targetFirstName = request.body.firstName ?? userInfo.first_name;
+    const targetLastName = request.body.lastName ?? userInfo.last_name;
+
+    await fastify.prisma.users.update({
+        data: {
+            username: targetUsername,
+            first_name: targetFirstName,
+            last_name: targetLastName
+        },
+        where: {
+            user_id: userInfo.user_id
+        }
+    });
+
+    return {
+        userId: userInfo.user_id,
+        username: targetUsername,
+        firstName: targetFirstName,
+        lastName: targetLastName,
+        email: userInfo.email,
+        schoolId: userInfo.school_id,
+        schoolName: userInfo.school.school_name
+    };
 }
 
 export async function deleteUserHandler(request, reply, fastify) {
