@@ -64,8 +64,43 @@ export async function signupHandler(request, reply, fastify) {
 }
 
 export async function getCurrentUserHandler(request, reply, fastify) {
-    reply.status(401);
-    return;
+    const user = await fastify.prisma.users.findFirst({
+        include: {
+            school: true
+        },
+        // TODO: optimize this section to minimize data transfer
+        // Ex: we don't need to select *all* of the school info
+        // and *all* of the user info
+        // but Prisma ORM doesn't currently allow both `select` and `include` at the same time
+
+        // select: {
+        //     user_id: true,
+        //     username: true,
+        //     first_name: true,
+        //     last_name: true,
+        //     email: true,
+        //     school_id: true,
+        //     school_name: true
+        // },
+        where: {
+            access_token: (request.headers.authorization ?? "        ").substring(7) // raw Authorization header to just the token part
+        }
+    });
+
+    if (user === null) {
+        reply.status(401);
+        return;
+    }
+
+    return {
+        userId: user.user_id,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        schoolId: user.school_id,
+        email: user.email,
+        username: user.username,
+        schoolName: user.school.school_name
+    };
 }
 
 export async function getUserByIdHandler(request, reply, fastify) {
