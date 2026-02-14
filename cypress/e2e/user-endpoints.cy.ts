@@ -157,7 +157,11 @@ describe('User Endpoints Unit Tests', () => {
 
   // get user profile (public)
   it('Getting public user profile fails with invalid user ID', () => {
-    cy.request("users/99").then(response => {
+    cy.request({
+      url: "users/99",
+      method: "get",
+      failOnStatusCode: false
+    }).then(response => {
       expect(response.status).to.equal(404, "Getting user profile should have failed with HTTP 404; different code was found instead!");
     });
   })
@@ -186,7 +190,8 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer invalidBearer"
       },
-      body: {}
+      body: {},
+      failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(401, "Updating own user profile should have failed with HTTP 401; different code was found instead!");
     });
@@ -199,7 +204,8 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {}
+      body: {},
+      failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(404, "Updating own user profile should have failed with HTTP 400; different code was found instead!");
     });
@@ -212,7 +218,8 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {}
+      body: {},
+      failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(400, "Updating own user profile should have failed with HTTP 400; different code was found instead!");
     });
@@ -240,7 +247,8 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer invalidToken"
       },
-      body: {}
+      body: {},
+      failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(401, "Deleting own user profile should have failed with HTTP 401; different was found instead!");
     });
@@ -253,7 +261,8 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {}
+      body: {},
+      failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(404, "Deleting own user profile should have failed with HTTP 400; different was found instead!");
     });
