@@ -91,7 +91,12 @@ export async function signupHandler(request, reply, fastify) {
 }
 
 export async function getCurrentUserHandler(request, reply, fastify) {
-    const accessToken = (request.headers.authorization ?? "        ").substring(7); // raw Authorization header to just the token part
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    const accessToken = request.headers.authorization.substring(7); // raw Authorization header to just the token part
     const user = await getUserProfile(fastify.prisma, null, accessToken);
 
     if (user === null) {
@@ -112,8 +117,12 @@ export async function getCurrentUserHandler(request, reply, fastify) {
 
 export async function getUserByIdHandler(request, reply, fastify) {
     const userId = request.params.id;
-    const user = await getUserProfile(fastify.prisma, userId, null);
+    if (typeof userId !== "number") {
+        reply.status(404);
+        return;
+    }
 
+    const user = await getUserProfile(fastify.prisma, userId, null);
     if (user === null) {
         reply.status(404);
         return;
