@@ -22,7 +22,7 @@ async function getUserProfile(prisma, userId = null, accessToken = null) {
         // },
         where: {
             access_token: accessToken !== null ? accessToken : undefined,
-            userId: userId !== null ? userId : undefined
+            user_id: userId !== null ? userId : undefined
         }
     });
 }
@@ -110,8 +110,23 @@ export async function getCurrentUserHandler(request, reply, fastify) {
 }
 
 export async function getUserByIdHandler(request, reply, fastify) {
-    reply.status(401);
-    return;
+    const userId = request.params.id;
+    const user = await getUserProfile(fastify.prisma, userId, null);
+
+    if (user === null) {
+        reply.status(404);
+        return;
+    }
+
+    return {
+        userId: user.user_id,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        schoolId: user.school_id,
+        email: user.email,
+        username: user.username,
+        schoolName: user.school.school_name
+    };
 }
 
 export async function updateUserHandler(request, reply, fastify) {
