@@ -22,7 +22,8 @@ async function getUserProfile(prisma, userId = null, accessToken = null) {
         // },
         where: {
             access_token: accessToken !== null ? accessToken : undefined,
-            user_id: userId !== null ? userId : undefined
+            user_id: userId !== null ? userId : undefined,
+            is_soft_deleted: false
         }
     });
 }
