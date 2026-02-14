@@ -8,6 +8,7 @@ export default defineConfig({
         async reseedDatabase(dbUserId) {
           // drop test artifacts
           await prisma.$executeRaw`DELETE FROM users WHERE user_id != 2;`;
+          await prisma.$executeRaw`UPDATE users SET is_soft_deleted = 0 WHERE user_id = 2;`;
 
           return true;
         },

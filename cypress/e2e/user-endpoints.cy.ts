@@ -1,5 +1,5 @@
 describe('User Endpoints Unit Tests', () => {
-  beforeEach(() => {
+  afterEach(() => {
     cy.task('reseedDatabase');
   })
 

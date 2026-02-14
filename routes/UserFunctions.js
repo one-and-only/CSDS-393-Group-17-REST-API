@@ -145,6 +145,43 @@ export async function updateUserHandler(request, reply, fastify) {
 }
 
 export async function deleteUserHandler(request, reply, fastify) {
-    reply.status(401);
+    if (typeof request.params.id !== "number") {
+        reply.status(404);
+        return;
+    }
+
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+
+    const userInfo = await fastify.prisma.users.findFirst({
+        select: {
+            user_id: true,
+        },
+        where: {
+            access_token: request.headers.authorization.substring(7)
+        }
+    });
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    if (userInfo.user_id != request.params.id) {
+        reply.status(404);
+        return;
+    }
+
+    await fastify.prisma.users.update({
+        data: {
+            is_soft_deleted: true
+        },
+        where: {
+            user_id: userInfo.user_id
+        }
+    });
+
     return;
 }
