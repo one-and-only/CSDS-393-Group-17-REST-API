@@ -284,4 +284,4 @@ describe('User Endpoints Unit Tests', () => {
       expect(response.status).to.equal(200, "Deleting own user profile should succeeded; non-success code was found instead!");
     });
   })
-})
+});

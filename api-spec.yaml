@@ -238,3 +238,57 @@ paths:
           description: Forbidden - cannot delete another user's account
         '404':
           description: User not found
+
+  /api/v1/schools:
+    get:
+      summary: List all schools with user counts
+      operationId: listSchools
+      responses:
+        '200':
+          description: List of all schools
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["schoolId", "schoolName", "schoolNameShorthand", "userCount"]
+                  properties:
+                    schoolId:
+                      type: integer
+                    schoolName:
+                      type: string
+                    schoolNameShorthand:
+                      type: string
+                    userCount:
+                      type: integer
+
+  /api/v1/schools/{id}:
+    get:
+      summary: Get a school's details by ID
+      operationId: getSchoolById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The school's details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["schoolId", "schoolName", "schoolNameShorthand", "userCount"]
+                properties:
+                  schoolId:
+                    type: integer
+                  schoolName:
+                    type: string
+                  schoolNameShorthand:
+                    type: string
+                  userCount:
+                    type: integer
+        '404':
+          description: School not found

@@ -5,6 +5,7 @@ import { load as yamlLoad } from 'js-yaml';
 import { readFileSync } from 'node:fs';
 
 import * as UserFuctions from "./routes/UserFunctions.js";
+import * as SchoolFunctions from "./routes/SchoolFunctions.js";
 
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
@@ -22,6 +23,8 @@ const handler = {
   getUserById: UserFuctions.getUserByIdHandler,
   updateUser: UserFuctions.updateUserHandler,
   deleteUser: UserFuctions.deleteUserHandler,
+  listSchools: SchoolFunctions.listSchoolsHandler,
+  getSchoolById: SchoolFunctions.getSchoolByIdHandler
 };
 
 fastify.register(oasFastify, { spec, handler });
