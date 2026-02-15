@@ -7,7 +7,10 @@ describe('School Endpoints Unit Tests', () => {
     });
 
     it('Getting school by ID fails with invalid school ID', () => {
-        cy.request("schools/99").then(response => {
+        cy.request({
+            url: "schools/99",
+            failOnStatusCode: false
+        }).then(response => {
             expect(response.status).to.equal(404, "Getting school by ID should have failed with HTTP 404; got different code instead!");
         })
     });
@@ -20,7 +23,7 @@ describe('School Endpoints Unit Tests', () => {
                 schoolId: 1,
                 schoolName: 'Case Western Reserve University',
                 schoolNameShorthand: 'CWRU',
-                userCount: '1',
+                userCount: 1,
             });
         })
     });
