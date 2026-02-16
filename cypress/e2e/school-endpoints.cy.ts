@@ -1,4 +1,5 @@
 describe('School Endpoints Unit Tests', () => {
+    // get entire schools list
     it('Getting all schools with user counts succeeds', () => {
         cy.request("schools").then(response => {
             expect(response.status).to.equal(200, "Getting list of all schools with user counts should have succeeded; got non-success code instead!");
@@ -6,6 +7,7 @@ describe('School Endpoints Unit Tests', () => {
         })
     });
 
+    // get school by school ID
     it('Getting school by ID fails with invalid school ID', () => {
         cy.request({
             url: "schools/99",
