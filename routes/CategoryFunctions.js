@@ -94,5 +94,38 @@ export async function updateCategoryHandler(request, reply, fastify) {
 }
 
 export async function deleteCategoryHandler(request, reply, fastify) {
-    return;
+    if (typeof request.headers.authorization === "undefined") {
+        reply.status(401);
+        return;
+    }
+
+    const accessToken = request.headers.authorization.substring(7);
+    if (!(await isUserAuthed(fastify.prisma, accessToken))) {
+        reply.status(401);
+        return;
+    }
+
+    if (!(await userCanAccessPrivateCategoryEndpoints(fastify.prisma, accessToken))) {
+        reply.status(403);
+        return;
+    }
+
+    const categoryIdInfo = await fastify.prisma.Category.findFirst({
+        select: {
+            category_name: true
+        },
+        where: {
+            category_id: request.params.id
+        }
+    });
+    if (categoryIdInfo === null) {
+        reply.status(404);
+        return;
+    }
+
+    await fastify.prisma.Category.delete({
+        where: {
+            category_id: request.params.id
+        }
+    });
 }
