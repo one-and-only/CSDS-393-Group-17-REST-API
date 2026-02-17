@@ -1,7 +1,7 @@
 describe('User Endpoints Unit Tests', () => {
   afterEach(() => {
-    cy.task('reseedDatabase');
-  })
+    cy.task('reseedUsersTable');
+  });
 
   // Login
   it('Login fails with non-existent credentials', () => {

@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
-  title: Echo API
-  description: A simple API that echoes the input data received.
+  title: Sensei Productivity REST API
+  description: REST API for the Sensei Productivity social media app.
   version: 1.0.0
 servers:
   - url: https://api.example.com/v1
@@ -17,9 +17,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - username
-                - password
+              required: ["username", "password"]
               properties:
                 username:
                   type: string
@@ -53,13 +51,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - firstName
-                - lastName
-                - school
-                - username
-                - email
-                - password
+              required: ["firstName", "lastName", "school", "username", "email", "password"]
               properties:
                 firstName:
                   type: string
@@ -292,3 +284,149 @@ paths:
                     type: integer
         '404':
           description: School not found
+
+  /api/v1/categories:
+    get:
+      summary: List all categories
+      operationId: listCategories
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of all categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
+                  properties:
+                    categoryId:
+                      type: integer
+                    categoryName:
+                      type: string
+                    categoryWeight:
+                      type: integer
+                    categoryDescription:
+                      type: string
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+    post:
+      summary: Create a new category (school admins only)
+      operationId: createCategory
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["categoryName"]
+              properties:
+                categoryName:
+                  type: string
+                  maxLength: 50
+                categoryWeight:
+                  type: integer
+                  default: 1
+                categoryDescription:
+                  type: string
+      responses:
+        '201':
+          description: Successfully created category
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
+                properties:
+                  categoryId:
+                    type: integer
+                  categoryName:
+                    type: string
+                  categoryWeight:
+                    type: integer
+                  categoryDescription:
+                    type: string
+        '400':
+          description: Bad request - validation failed or category name taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can create categories
+
+  /api/v1/categories/{id}:
+    patch:
+      summary: Update a category (school admins only)
+      operationId: updateCategory
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoryName:
+                  type: string
+                  maxLength: 50
+                categoryWeight:
+                  type: integer
+                categoryDescription:
+                  type: string
+      responses:
+        '200':
+          description: Successfully updated category
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
+                properties:
+                  categoryId:
+                    type: integer
+                  categoryName:
+                    type: string
+                  categoryWeight:
+                    type: integer
+                  categoryDescription:
+                    type: string
+        '400':
+          description: Bad request - validation failed or category name taken
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can update categories
+        '404':
+          description: Category not found
+
+    delete:
+      summary: Delete a category (school admins only)
+      operationId: deleteCategory
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted category
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - only school admins can delete categories
+        '404':
+          description: Category not found
