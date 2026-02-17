@@ -50,6 +50,7 @@ model users {
   access_token    String?         @db.Char(128)
   email           String          @db.VarChar(255)
   is_soft_deleted Boolean         @default(false)
+  role_id         Int             @default(0) @db.UnsignedTinyInt
   User_Activity   User_Activity[]
   school          school          @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
 
