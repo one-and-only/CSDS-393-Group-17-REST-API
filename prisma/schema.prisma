@@ -8,11 +8,12 @@ datasource db {
 }
 
 model Category {
-  category_id          Int             @id @default(autoincrement())
-  category_name        String          @unique(map: "category_name") @db.VarChar(50)
-  category_weight      Int             @default(1)
-  category_description String?         @db.Text
+  category_id          Int                   @id @default(autoincrement())
+  category_name        String                @unique(map: "category_name") @db.VarChar(50)
+  category_weight      Int                   @default(1)
+  category_description String?               @db.Text
   User_Activity        User_Activity[]
+  User_Activity_Posts  User_Activity_Posts[]
 }
 
 model school {
@@ -41,31 +42,64 @@ model school_admin {
 }
 
 model users {
-  user_id         BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
-  first_name      String          @db.VarChar(255)
-  last_name       String          @db.VarChar(255)
-  school_id       BigInt          @db.UnsignedBigInt
-  username        String          @unique(map: "username") @db.VarChar(255)
-  password        String          @db.Char(97)
-  access_token    String?         @db.Char(128)
-  email           String          @db.VarChar(255)
-  is_soft_deleted Boolean         @default(false)
-  role_id         Int             @default(0) @db.UnsignedTinyInt
-  User_Activity   User_Activity[]
-  school          school          @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
+  user_id                                    BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name                                 String                @db.VarChar(255)
+  last_name                                  String                @db.VarChar(255)
+  school_id                                  BigInt                @db.UnsignedBigInt
+  username                                   String                @unique(map: "username") @db.VarChar(255)
+  password                                   String                @db.Char(97)
+  access_token                               String?               @db.Char(128)
+  email                                      String                @db.VarChar(255)
+  is_soft_deleted                            Boolean               @default(false)
+  role_id                                    Int                   @default(0) @db.UnsignedTinyInt
+  User_Activity                              User_Activity[]
+  User_Activity_Posts                        User_Activity_Posts[]
+  User_Friends_User_Friends_user_idTousers   User_Friends[]        @relation("User_Friends_user_idTousers")
+  User_Friends_User_Friends_friend_idTousers User_Friends[]        @relation("User_Friends_friend_idTousers")
+  school                                     school                @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
 
   @@index([school_id], map: "school_id")
 }
 
 model User_Activity {
-  activity_id              Int       @id @default(autoincrement())
-  user_id                  BigInt    @db.UnsignedBigInt
-  category_name            String    @db.VarChar(50)
-  activity_start_timestamp DateTime? @default(now()) @db.Timestamp(0)
-  details                  String?   @db.Text
-  users                    users     @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
-  Category                 Category  @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
+  activity_id              Int                   @id @default(autoincrement())
+  user_id                  BigInt                @db.UnsignedBigInt
+  category_name            String                @db.VarChar(50)
+  activity_start_timestamp DateTime?             @default(now()) @db.Timestamp(0)
+  activity_status          String                @default("active") @db.VarChar(20)
+  activity_deadline        DateTime              @db.DateTime(0)
+  details                  String?               @db.Text
+  users                    users                 @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
+  Category                 Category              @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
+  User_Activity_Posts      User_Activity_Posts[]
 
-  @@index([category_name], map: "category_name")
-  @@index([user_id], map: "user_id")
+  @@index([user_id], map: "User_Activity_ibfk_1")
+  @@index([category_name], map: "User_Activity_ibfk_2")
+}
+
+model User_Activity_Posts {
+  post_id       Int           @id @default(autoincrement())
+  user_id       BigInt        @db.UnsignedBigInt
+  category_name String        @db.VarChar(50)
+  activity_id   Int
+  post_date     DateTime?     @default(now()) @db.DateTime(0)
+  post_status   String        @db.VarChar(20)
+  caption       String?       @db.Text
+  users         users         @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_1")
+  Category      Category      @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_2")
+  User_Activity User_Activity @relation(fields: [activity_id], references: [activity_id], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_3")
+
+  @@index([user_id], map: "User_Activity_Posts_ibfk_1")
+  @@index([category_name], map: "User_Activity_Posts_ibfk_2")
+  @@index([activity_id], map: "User_Activity_Posts_ibfk_3")
+}
+
+model User_Friends {
+  user_id                             BigInt @db.UnsignedBigInt
+  friend_id                           BigInt @db.UnsignedBigInt
+  users_User_Friends_user_idTousers   users  @relation("User_Friends_user_idTousers", fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_1")
+  users_User_Friends_friend_idTousers users  @relation("User_Friends_friend_idTousers", fields: [friend_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_2")
+
+  @@id([user_id, friend_id])
+  @@index([friend_id], map: "User_Friends_ibfk_2")
 }
