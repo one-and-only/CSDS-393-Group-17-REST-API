@@ -90,7 +90,63 @@ export async function createCategoryHandler(request, reply, fastify) {
 }
 
 export async function updateCategoryHandler(request, reply, fastify) {
-    return;
+    if (Object.keys(request.body).length === 0) {
+        reply.status(400);
+        return;
+    }
+
+    if (typeof request.headers.authorization === "undefined") {
+        reply.status(401);
+        return;
+    }
+
+    const accessToken = request.headers.authorization.substring(7);
+    if (!(await isUserAuthed(fastify.prisma, accessToken))) {
+        reply.status(401);
+        return;
+    }
+
+    if (!(await userCanAccessPrivateCategoryEndpoints(fastify.prisma, accessToken))) {
+        reply.status(403);
+        return;
+    }
+
+    const categoryData = await fastify.prisma.Category.findFirst({
+        select: {
+            category_name: true,
+            category_weight: true,
+            category_description: true,
+        },
+        where: {
+            category_id: request.params.id
+        }
+    });
+    if (categoryData === null) {
+        reply.status(404);
+        return;
+    }
+
+    const targetCategoryName = request.body.categoryName ?? categoryData.category_name;
+    const targetCategoryWeight = request.body.categoryWeight ?? categoryData.category_weight;
+    const targetCategoryDescription = request.body.categoryDescription ?? categoryData.category_description;
+
+    await fastify.prisma.Category.update({
+        data: {
+            category_name: targetCategoryName,
+            category_weight: targetCategoryWeight,
+            category_description: targetCategoryDescription,
+        },
+        where: {
+            category_id: request.params.id
+        }
+    });
+
+    return {
+        categoryName: targetCategoryName,
+        categoryWeight: targetCategoryWeight,
+        categoryDescription: targetCategoryDescription,
+        categoryId: request.params.id,
+    };
 }
 
 export async function deleteCategoryHandler(request, reply, fastify) {
