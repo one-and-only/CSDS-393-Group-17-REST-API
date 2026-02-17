@@ -72,7 +72,7 @@ describe('Category Endpoints Unit Tests', () => {
                 categoryDescription: "sample description"
             }
         }).then(response => {
-            expect(response.status).to.equal(200, "Creating a category should have should have succeeded; got non-success code instead!");
+            expect(response.status).to.equal(201, "Creating a category should have should have succeeded; got non-success code instead!");
         })
     });
 

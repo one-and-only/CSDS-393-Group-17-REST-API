@@ -15,6 +15,23 @@ async function isUserAuthed(prisma, accessToken) {
     return true;
 }
 
+async function userCanAccessPrivateCategoryEndpoints(prisma, accessToken) {
+    const userInfo = await prisma.users.findFirst({
+        select: {
+            role_id: true
+        },
+        where: {
+            access_token: accessToken
+        }
+    });
+
+    if (userInfo === null || userInfo.role_id < 128) {
+        return false;
+    }
+
+    return true;
+}
+
 export async function listCategoriesHandler(request, reply, fastify) {
     if (!(await isUserAuthed(fastify.prisma, request.headers.authorization.substring(7)))) {
         reply.status(401);
@@ -39,7 +56,37 @@ export async function listCategoriesHandler(request, reply, fastify) {
 }
 
 export async function createCategoryHandler(request, reply, fastify) {
-    return;
+    if (typeof request.headers.authorization === "undefined") {
+        reply.status(401);
+        return;
+    }
+
+    const accessToken = request.headers.authorization.substring(7);
+    if (!(await isUserAuthed(fastify.prisma, accessToken))) {
+        reply.status(401);
+        return;
+    }
+
+    if (!(await userCanAccessPrivateCategoryEndpoints(fastify.prisma, accessToken))) {
+        reply.status(403);
+        return;
+    }
+
+    const category = await fastify.prisma.Category.create({
+        data: {
+            category_name: request.body.categoryName,
+            category_weight: request.body.categoryWeight,
+            category_description: request.body.categoryDescription,
+        }
+    });
+
+    reply.status(201);
+    return {
+        categoryId: category.category_id,
+        categoryName: category.category_name,
+        categoryWeight: category.category_weight,
+        categoryDescription: category.category_description
+    };
 }
 
 export async function updateCategoryHandler(request, reply, fastify) {
