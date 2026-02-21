@@ -11,6 +11,8 @@ paths:
     post:
       summary: Login the user and also return an access token the API client can use for further authentication
       operationId: userLogin
+      x-speakeasy-group: users
+      x-speakeasy-name-override: login
       requestBody:
         required: true
         content:
@@ -45,6 +47,8 @@ paths:
     post:
       summary: Signup the given user
       operationId: userSignup
+      x-speakeasy-group: users
+      x-speakeasy-name-override: signup
       requestBody:
         required: true
         content:
@@ -84,6 +88,8 @@ paths:
     get:
       summary: Get the currently authenticated user's profile
       operationId: getCurrentUser
+      x-speakeasy-group: users
+      x-speakeasy-name-override: me
       security:
         - BearerAuth: []
       responses:
@@ -116,6 +122,8 @@ paths:
     get:
       summary: Get a user's public profile by ID
       operationId: getUserById
+      x-speakeasy-group: users
+      x-speakeasy-name-override: get
       security:
         - BearerAuth: []
       parameters:
@@ -157,6 +165,8 @@ paths:
     patch:
       summary: Update a user's profile (own profile only)
       operationId: updateUser
+      x-speakeasy-group: users
+      x-speakeasy-name-override: update
       security:
         - BearerAuth: []
       parameters:
@@ -213,6 +223,8 @@ paths:
     delete:
       summary: Soft delete a user account (own account only)
       operationId: deleteUser
+      x-speakeasy-group: users
+      x-speakeasy-name-override: delete
       security:
         - BearerAuth: []
       parameters:
@@ -235,6 +247,7 @@ paths:
     get:
       summary: List all schools with user counts
       operationId: listSchools
+      x-speakeasy-name-override: schools
       responses:
         '200':
           description: List of all schools
@@ -259,6 +272,8 @@ paths:
     get:
       summary: Get a school's details by ID
       operationId: getSchoolById
+      x-speakeasy-group: schools
+      x-speakeasy-name-override: get
       parameters:
         - name: id
           in: path
@@ -289,6 +304,7 @@ paths:
     get:
       summary: List all categories
       operationId: listCategories
+      x-speakeasy-name-override: categories
       security:
         - BearerAuth: []
       responses:
@@ -316,6 +332,8 @@ paths:
     post:
       summary: Create a new category (school admins only)
       operationId: createCategory
+      x-speakeasy-group: categories
+      x-speakeasy-name-override: create
       security:
         - BearerAuth: []
       requestBody:
@@ -362,6 +380,8 @@ paths:
     patch:
       summary: Update a category (school admins only)
       operationId: updateCategory
+      x-speakeasy-group: categories
+      x-speakeasy-name-override: update
       security:
         - BearerAuth: []
       parameters:
@@ -413,6 +433,8 @@ paths:
     delete:
       summary: Delete a category (school admins only)
       operationId: deleteCategory
+      x-speakeasy-group: categories
+      x-speakeasy-name-override: delete
       security:
         - BearerAuth: []
       parameters:
