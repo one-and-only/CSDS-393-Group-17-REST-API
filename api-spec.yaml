@@ -247,7 +247,8 @@ paths:
     get:
       summary: List all schools with user counts
       operationId: listSchools
-      x-speakeasy-name-override: schools
+      x-speakeasy-group: schools
+      x-speakeasy-name-override: getAll
       responses:
         '200':
           description: List of all schools
@@ -304,7 +305,8 @@ paths:
     get:
       summary: List all categories
       operationId: listCategories
-      x-speakeasy-name-override: categories
+      x-speakeasy-group: categories
+      x-speakeasy-name-override: getAll
       security:
         - BearerAuth: []
       responses:
