@@ -4,7 +4,7 @@ info:
   description: REST API for the Sensei Productivity social media app.
   version: 1.0.0
 servers:
-  - url: https://api.example.com/v1
+  - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
 paths:
   /api/v1/login:
