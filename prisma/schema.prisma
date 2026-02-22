@@ -1,3 +1,7 @@
+// Authored with Claude (Anthropic) — claude-sonnet-4-6
+// This schema defines the database models for the Sensei Productivity social media app.
+// Models and fields were designed in collaboration with Claude based on product requirements.
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -97,6 +101,7 @@ model User_Activity_Posts {
 model User_Friends {
   user_id                             BigInt @db.UnsignedBigInt
   friend_id                           BigInt @db.UnsignedBigInt
+  status                              String @default("pending") @db.VarChar(20)
   users_User_Friends_user_idTousers   users  @relation("User_Friends_user_idTousers", fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_1")
   users_User_Friends_friend_idTousers users  @relation("User_Friends_friend_idTousers", fields: [friend_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_2")
 

@@ -1,3 +1,8 @@
+# Authored with Claude (Anthropic) — claude-sonnet-4-6
+# This file defines the OpenAPI 3.0 specification for the Sensei Productivity REST API.
+# Endpoints were designed in collaboration with Claude based on the Prisma schema and
+# product requirements for the Sensei Productivity social media application.
+
 openapi: 3.0.0
 info:
   title: Sensei Productivity REST API
@@ -7,6 +12,9 @@ servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
 paths:
+
+  # ==================== AUTH ====================
+
   /api/v1/login:
     post:
       summary: Login the user and also return an access token the API client can use for further authentication
@@ -39,7 +47,7 @@ paths:
                     type: string
         '400':
           description: Bad request, input validation failed
-        
+
         '401':
           description: Invalid credentials
 
@@ -83,7 +91,9 @@ paths:
                     type: string
         '400':
           description: Bad request, input validation failed
-  
+
+  # ==================== USER PROFILE ====================
+
   /api/v1/users/me:
     get:
       summary: Get the currently authenticated user's profile
@@ -98,23 +108,27 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
-                properties:
-                  userId:
-                    type: integer
-                  firstName:
-                    type: string
-                  lastName:
-                    type: string
-                  username:
-                    type: string
-                  email:
-                    type: string
-                  schoolId:
-                    type: integer
-                  schoolName:
-                    type: string
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/users/me/friend-requests:
+    get:
+      summary: List incoming pending friend requests for the authenticated user
+      operationId: listFriendRequests
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: listRequests
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of pending friend requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FriendRequest'
         '401':
           description: Unauthorized - invalid or missing access token
 
@@ -138,23 +152,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
-                properties:
-                  userId:
-                    type: integer
-                  firstName:
-                    type: string
-                  lastName:
-                    type: string
-                  username:
-                    type: string
-                  email:
-                    type: string
-                  schoolId:
-                    type: integer
-                  schoolName:
-                    type: string
+                $ref: '#/components/schemas/User'
         '401':
           description: Unauthorized - invalid or missing access token
         '403':
@@ -194,23 +192,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
-                properties:
-                  userId:
-                    type: integer
-                  firstName:
-                    type: string
-                  lastName:
-                    type: string
-                  username:
-                    type: string
-                  email:
-                    type: string
-                  schoolId:
-                    type: integer
-                  schoolName:
-                    type: string
+                $ref: '#/components/schemas/User'
         '400':
           description: Bad request - validation failed or username taken
         '401':
@@ -243,6 +225,207 @@ paths:
         '404':
           description: User not found
 
+  /api/v1/users/{id}/activities:
+    get:
+      summary: Get another user's activities (respects privacy)
+      operationId: getUserActivities
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: getByUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed]
+      responses:
+        '200':
+          description: List of the user's activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - user profile is private and you are not friends
+        '404':
+          description: User not found
+
+  /api/v1/users/{id}/posts:
+    get:
+      summary: Get a user's posts (respects post visibility)
+      operationId: getUserPosts
+      x-speakeasy-group: posts
+      x-speakeasy-name-override: getByUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of the user's visible posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - user profile is private and you are not friends
+        '404':
+          description: User not found
+
+  /api/v1/users/{id}/friends:
+    get:
+      summary: List a user's friends
+      operationId: listFriends
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: list
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of the user's friends
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '404':
+          description: User not found
+
+  /api/v1/users/{id}/friend-request:
+    post:
+      summary: Send a friend request to a user
+      operationId: sendFriendRequest
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: sendRequest
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Friend request sent successfully
+        '400':
+          description: Bad request - already friends or request already pending
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '404':
+          description: User not found
+
+  # ==================== FRIEND REQUESTS ====================
+
+  /api/v1/friend-requests/{id}/accept:
+    patch:
+      summary: Accept a pending friend request
+      operationId: acceptFriendRequest
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: accept
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user_id of the user whose request you are accepting
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend request accepted
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this request was not sent to you
+        '404':
+          description: Friend request not found
+
+  /api/v1/friend-requests/{id}/reject:
+    patch:
+      summary: Reject a pending friend request
+      operationId: rejectFriendRequest
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: reject
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user_id of the user whose request you are rejecting
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend request rejected
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this request was not sent to you
+        '404':
+          description: Friend request not found
+
+  /api/v1/users/{id}/friends/{friendId}:
+    delete:
+      summary: Remove a friend
+      operationId: removeFriend
+      x-speakeasy-group: friends
+      x-speakeasy-name-override: remove
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: friendId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend removed successfully
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - can only remove friends from your own account
+        '404':
+          description: Friendship not found
+
+  # ==================== SCHOOLS ====================
+
   /api/v1/schools:
     get:
       summary: List all schools with user counts
@@ -257,17 +440,7 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  required: ["schoolId", "schoolName", "schoolNameShorthand", "userCount"]
-                  properties:
-                    schoolId:
-                      type: integer
-                    schoolName:
-                      type: string
-                    schoolNameShorthand:
-                      type: string
-                    userCount:
-                      type: integer
+                  $ref: '#/components/schemas/School'
 
   /api/v1/schools/{id}:
     get:
@@ -287,19 +460,11 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["schoolId", "schoolName", "schoolNameShorthand", "userCount"]
-                properties:
-                  schoolId:
-                    type: integer
-                  schoolName:
-                    type: string
-                  schoolNameShorthand:
-                    type: string
-                  userCount:
-                    type: integer
+                $ref: '#/components/schemas/School'
         '404':
           description: School not found
+
+  # ==================== CATEGORIES ====================
 
   /api/v1/categories:
     get:
@@ -317,17 +482,7 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
-                  properties:
-                    categoryId:
-                      type: integer
-                    categoryName:
-                      type: string
-                    categoryWeight:
-                      type: integer
-                    categoryDescription:
-                      type: string
+                  $ref: '#/components/schemas/Category'
         '401':
           description: Unauthorized - invalid or missing access token
 
@@ -360,17 +515,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
-                properties:
-                  categoryId:
-                    type: integer
-                  categoryName:
-                    type: string
-                  categoryWeight:
-                    type: integer
-                  categoryDescription:
-                    type: string
+                $ref: '#/components/schemas/Category'
         '400':
           description: Bad request - validation failed or category name taken
         '401':
@@ -412,17 +557,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: ["categoryId", "categoryName", "categoryWeight", "categoryDescription"]
-                properties:
-                  categoryId:
-                    type: integer
-                  categoryName:
-                    type: string
-                  categoryWeight:
-                    type: integer
-                  categoryDescription:
-                    type: string
+                $ref: '#/components/schemas/Category'
         '400':
           description: Bad request - validation failed or category name taken
         '401':
@@ -454,3 +589,418 @@ paths:
           description: Forbidden - only school admins can delete categories
         '404':
           description: Category not found
+
+  # ==================== ACTIVITIES ====================
+
+  /api/v1/activities:
+    get:
+      summary: List the authenticated user's activities
+      operationId: listActivities
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: list
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed]
+      responses:
+        '200':
+          description: List of the user's activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+    post:
+      summary: Create a new activity
+      operationId: createActivity
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: create
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["categoryName", "activityDeadline"]
+              properties:
+                categoryName:
+                  type: string
+                activityDeadline:
+                  type: string
+                  format: date-time
+                details:
+                  type: string
+                isPrivate:
+                  type: boolean
+                  default: false
+                  description: If true, the post created on completion will default to private visibility
+      responses:
+        '201':
+          description: Successfully created activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '400':
+          description: Bad request - validation failed or category not found
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/activities/{id}:
+    get:
+      summary: Get a specific activity by ID
+      operationId: getActivityById
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: get
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+    patch:
+      summary: Update an activity (mark complete, edit details or deadline)
+      operationId: updateActivity
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: update
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                activityStatus:
+                  type: string
+                  enum: [active, completed]
+                  description: Setting to 'completed' auto-creates a post for this activity
+                activityDeadline:
+                  type: string
+                  format: date-time
+                details:
+                  type: string
+                isPrivate:
+                  type: boolean
+                  description: Controls the default visibility of the auto-created post on completion
+      responses:
+        '200':
+          description: Successfully updated activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '400':
+          description: Bad request - validation failed
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+    delete:
+      summary: Delete an activity
+      operationId: deleteActivity
+      x-speakeasy-group: activities
+      x-speakeasy-name-override: delete
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted activity
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+  # ==================== POSTS ====================
+
+  /api/v1/feed:
+    get:
+      summary: Get the social feed of posts from the authenticated user's friends
+      operationId: getFeed
+      x-speakeasy-group: posts
+      x-speakeasy-name-override: feed
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated list of posts from friends
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["posts", "page", "limit", "total"]
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'
+                  page:
+                    type: integer
+                  limit:
+                    type: integer
+                  total:
+                    type: integer
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/posts/{id}:
+    get:
+      summary: Get a specific post by ID
+      operationId: getPostById
+      x-speakeasy-group: posts
+      x-speakeasy-name-override: get
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - post is private or friends-only and you are not friends
+        '404':
+          description: Post not found
+
+    patch:
+      summary: Update a post's caption or visibility
+      operationId: updatePost
+      x-speakeasy-group: posts
+      x-speakeasy-name-override: update
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                caption:
+                  type: string
+                postStatus:
+                  type: string
+                  enum: [public, friends, private]
+      responses:
+        '200':
+          description: Successfully updated post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Bad request - validation failed
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this post belongs to another user
+        '404':
+          description: Post not found
+
+    delete:
+      summary: Delete a post
+      operationId: deletePost
+      x-speakeasy-group: posts
+      x-speakeasy-name-override: delete
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted post
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this post belongs to another user
+        '404':
+          description: Post not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token returned from login/signup
+
+  schemas:
+    User:
+      type: object
+      required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+      properties:
+        userId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+
+    Category:
+      type: object
+      required: ["categoryId", "categoryName", "categoryWeight"]
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        categoryWeight:
+          type: integer
+        categoryDescription:
+          type: string
+
+    School:
+      type: object
+      required: ["schoolId", "schoolName", "userCount"]
+      properties:
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+        schoolNameShorthand:
+          type: string
+        userCount:
+          type: integer
+
+    Activity:
+      type: object
+      required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+      properties:
+        activityId:
+          type: integer
+        userId:
+          type: integer
+        categoryName:
+          type: string
+        activityStartTimestamp:
+          type: string
+          format: date-time
+        activityStatus:
+          type: string
+          enum: [active, completed]
+        activityDeadline:
+          type: string
+          format: date-time
+        details:
+          type: string
+        isPrivate:
+          type: boolean
+
+    Post:
+      type: object
+      required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
+      properties:
+        postId:
+          type: integer
+        userId:
+          type: integer
+        categoryName:
+          type: string
+        activityId:
+          type: integer
+        postDate:
+          type: string
+          format: date-time
+        postStatus:
+          type: string
+          enum: [public, friends, private]
+        caption:
+          type: string
+
+    FriendRequest:
+      type: object
+      required: ["userId", "firstName", "lastName", "username"]
+      properties:
+        userId:
+          type: integer
+          description: The ID of the user who sent the request
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
