@@ -454,3 +454,11 @@ paths:
           description: Forbidden - only school admins can delete categories
         '404':
           description: Category not found
+
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token returned from login/signup
