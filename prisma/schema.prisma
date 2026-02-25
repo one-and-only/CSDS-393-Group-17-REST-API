@@ -17,12 +17,13 @@ model Category {
 }
 
 model school {
-  school_id                                         BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
-  school_name                                       String         @db.Text
-  school_admin_id                                   BigInt?        @db.UnsignedBigInt
-  school_name_shorthand                             String?        @db.VarChar(255)
-  school_admin_school_school_admin_idToschool_admin school_admin?  @relation("school_school_admin_idToschool_admin", fields: [school_admin_id], references: [school_admin_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_school_admin")
-  school_admin_school_admin_school_idToschool       school_admin[] @relation("school_admin_school_idToschool")
+  school_id                                         BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  school_name                                       String              @db.Text
+  school_admin_id                                   BigInt?             @db.UnsignedBigInt
+  school_name_shorthand                             String?             @db.VarChar(255)
+  School_Challenges                                 School_Challenges[]
+  school_admin_school_school_admin_idToschool_admin school_admin?       @relation("school_school_admin_idToschool_admin", fields: [school_admin_id], references: [school_admin_id], onDelete: Restrict, onUpdate: Restrict, map: "fk_school_admin")
+  school_admin_school_admin_school_idToschool       school_admin[]      @relation("school_admin_school_idToschool")
   users                                             users[]
 
   @@index([school_admin_id], map: "fk_school_admin")
@@ -69,12 +70,13 @@ model User_Activity {
   activity_status          String                @default("active") @db.VarChar(20)
   activity_deadline        DateTime              @db.DateTime(0)
   details                  String?               @db.Text
+  is_private               Boolean               @default(false)
   users                    users                 @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
   Category                 Category              @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
   User_Activity_Posts      User_Activity_Posts[]
 
-  @@index([user_id], map: "User_Activity_ibfk_1")
-  @@index([category_name], map: "User_Activity_ibfk_2")
+  @@index([category_name], map: "category_name")
+  @@index([user_id], map: "user_id")
 }
 
 model User_Activity_Posts {
@@ -89,9 +91,9 @@ model User_Activity_Posts {
   Category      Category      @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_2")
   User_Activity User_Activity @relation(fields: [activity_id], references: [activity_id], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_3")
 
-  @@index([user_id], map: "User_Activity_Posts_ibfk_1")
-  @@index([category_name], map: "User_Activity_Posts_ibfk_2")
-  @@index([activity_id], map: "User_Activity_Posts_ibfk_3")
+  @@index([activity_id], map: "activity_id")
+  @@index([category_name], map: "category_name")
+  @@index([user_id], map: "user_id")
 }
 
 model User_Friends {
@@ -102,4 +104,25 @@ model User_Friends {
 
   @@id([user_id, friend_id])
   @@index([friend_id], map: "User_Friends_ibfk_2")
+}
+
+model Global_Challenges {
+  challenge_id              Int       @id @default(autoincrement())
+  challenge_title           String    @db.VarChar(255)
+  activity_id               Int
+  challenge_status          String    @default("pending") @db.VarChar(20)
+  challenge_start_timestamp DateTime? @default(now()) @db.Timestamp(0)
+  challenge_end_timestamp   DateTime? @db.Timestamp(0)
+}
+
+model School_Challenges {
+  challenge_id              Int       @id @default(autoincrement())
+  school_id                 BigInt    @db.UnsignedBigInt
+  challenge_title           String    @db.VarChar(255)
+  challenge_status          String    @default("pending") @db.VarChar(20)
+  challenge_start_timestamp DateTime? @default(now()) @db.Timestamp(0)
+  challenge_end_timestamp   DateTime? @db.Timestamp(0)
+  school                    school    @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "School_Challenges_ibfk_1")
+
+  @@index([school_id], map: "school_id")
 }
