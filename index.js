@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import * as UserFuctions from "./routes/UserFunctions.js";
 import * as SchoolFunctions from "./routes/SchoolFunctions.js";
 import * as CategoryFunctions from "./routes/CategoryFunctions.js";
+import * as UserActivityFunction from "./routes/UserActivityFunctions.js";
 
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
@@ -29,7 +30,13 @@ const handler = {
   listCategories: CategoryFunctions.listCategoriesHandler,
   createCategory: CategoryFunctions.createCategoryHandler,
   updateCategory: CategoryFunctions.updateCategoryHandler,
-  deleteCategory: CategoryFunctions.deleteCategoryHandler
+  deleteCategory: CategoryFunctions.deleteCategoryHandler,
+  getUserActivities: UserActivityFunction.getUserActivitiesHandler,
+  listActivities: UserActivityFunction.listActivitiesHandler,
+  createActivity: UserActivityFunction.createActivityHandler,
+  getActivityById: UserActivityFunction.getActivityByIdHandler,
+  updateActivity: UserActivityFunction.updateActivityHandler,
+  deleteActivity: UserActivityFunction.deleteActivityHandler
 };
 
 fastify.register(oasFastify, { spec, handler });
