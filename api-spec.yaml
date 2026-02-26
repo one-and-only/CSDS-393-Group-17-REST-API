@@ -6,7 +6,25 @@ info:
 servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
+
+x-speakeasy-retries:
+  strategy: backoff
+  backoff:
+    initialInterval: 1000
+    maxInterval: 60000
+    maxElapsedTime: 3600000
+    exponent: 1.3
+  statusCodes:
+    - 429
+    - 5XX
+  retryConnectionErrors: true
+
 paths:
+  x-speakeasy-errors:
+    statusCodes:
+      - 5XX
+      - 429
+
   /api/v1/login:
     post:
       summary: Login the user and also return an access token the API client can use for further authentication
