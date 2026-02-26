@@ -1,5 +1,82 @@
-export async function getUserActivitiesHandler(request, reply, fastify) {
+async function getUserAuthInfo(prisma, accessToken) {
+    return await prisma.users.findFirst({
+        where: {
+            access_token: accessToken
+        },
+        select: {
+            user_id: true
+        }
+    });
+}
 
+async function areUsersFriends(prisma, userId, targetPotentialFriendId) {
+    const friendInfo = await prisma.User_Friends.findFirst({
+        where: {
+            OR: [
+                {
+                    user_id: userId,
+                    friend_id: targetPotentialFriendId,
+                },
+                {
+                    user_id: targetPotentialFriendId,
+                    friend_id: userId,
+                },
+            ],
+        },
+    });
+
+    if (friendInfo === null) {
+        return false;
+    }
+
+    return true;
+}
+
+export async function getUserActivitiesHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+
+    const targetUserId = request.params.id;
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const targetUserInfo = await fastify.prisma.users.count({
+        where: {
+            user_id: targetUserId
+        }
+    });
+    
+    // check for user existence
+    if (targetUserInfo < 1) {
+        reply.status(404);
+        return;
+    }
+
+    const areFriends = await areUsersFriends(fastify.prisma, userInfo.user_id, targetUserId);
+
+    const targetUserActivities = await fastify.prisma.User_Activity.findMany({
+        where: {
+            user_id: targetUserId,
+            is_private: areFriends ? undefined : false
+        },
+        select: {
+            activity_id: true,
+            category_name: true,
+            activity_status: true,
+            activity_deadline: true,
+        }
+    });
+
+    return targetUserActivities.map(activity => ({
+        activityId: activity.activity_id,
+        userId: targetUserId,
+        categoryName: activity.category_name,
+        activityStatus: activity.activity_status,
+        activityDeadline: activity.activity_deadline
+    }));
 }
 
 export async function listActivitiesHandler(request, reply, fastify) {
