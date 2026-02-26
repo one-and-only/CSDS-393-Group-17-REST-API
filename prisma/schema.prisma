@@ -53,6 +53,8 @@ model users {
   email                                      String                @db.VarChar(255)
   is_soft_deleted                            Boolean               @default(false)
   role_id                                    Int                   @default(0) @db.UnsignedTinyInt
+  is_banned                                  Boolean               @default(false)
+  user_points                                Int                   @default(0) @db.UnsignedInt
   User_Activity                              User_Activity[]
   User_Activity_Posts                        User_Activity_Posts[]
   User_Friends_User_Friends_user_idTousers   User_Friends[]        @relation("User_Friends_user_idTousers")
