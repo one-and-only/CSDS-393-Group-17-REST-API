@@ -48,7 +48,7 @@ export async function getUserActivitiesHandler(request, reply, fastify) {
             user_id: targetUserId
         }
     });
-    
+
     // check for user existence
     if (targetUserInfo < 1) {
         reply.status(404);
@@ -80,7 +80,34 @@ export async function getUserActivitiesHandler(request, reply, fastify) {
 }
 
 export async function listActivitiesHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
 
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const userActivities = await fastify.prisma.User_Activity.findMany({
+        where: {
+            user_id: userInfo.user_id,
+        },
+        select: {
+            activity_id: true,
+            category_name: true,
+            activity_status: true,
+            activity_deadline: true,
+        }
+    });
+
+    return userActivities.map(activity => ({
+        activityId: activity.activity_id,
+        userId: userInfo.user_id,
+        categoryName: activity.category_name,
+        activityStatus: activity.activity_status,
+        activityDeadline: activity.activity_deadline
+    }));
 }
 
 export async function createActivityHandler(request, reply, fastify) {

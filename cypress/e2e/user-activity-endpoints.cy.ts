@@ -33,7 +33,7 @@ describe('User Activity Endpoints Unit Tests', () => {
     it('Getting user activities by ID should succeed', () => {
         cy.request({
             method: "get",
-            url: "users/99/activities",
+            url: "users/2/activities",
             headers: {
                 "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
             }
