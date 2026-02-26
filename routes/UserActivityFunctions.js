@@ -34,7 +34,6 @@ async function areUsersFriends(prisma, userId, targetPotentialFriendId) {
 
 export async function getUserActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
-
     const targetUserId = request.params.id;
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
@@ -81,7 +80,6 @@ export async function getUserActivitiesHandler(request, reply, fastify) {
 
 export async function listActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
-
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
     if (userInfo === null) {
@@ -112,7 +110,6 @@ export async function listActivitiesHandler(request, reply, fastify) {
 
 export async function createActivityHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
-
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
     if (userInfo === null) {
@@ -156,7 +153,49 @@ export async function createActivityHandler(request, reply, fastify) {
 }
 
 export async function getActivityByIdHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const activity = await fastify.prisma.User_Activity.findFirst({
+        where: {
+            activity_id: request.params.id
+        },
+        select: {
+            user_id: true,
+            category_name: true,
+            activity_status: true,
+            activity_deadline: true,
+            activity_start_timestamp: true,
+            details: true,
+            is_private: true
+        }
+    });
+
+    if (activity === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (activity.user_id !== userInfo.user_id) {
+        reply.status(403);
+        return;
+    }
+
+    return {
+        activityId: request.params.id,
+        userId: userInfo.user_id,
+        categoryName: activity.category_name,
+        activityStatus: activity.activity_status,
+        activityDeadline: activity.activity_deadline,
+        activityStartTimestamp: activity.activity_start_timestamp,
+        details: activity.details,
+        isPrivate: activity.is_private
+    };
 }
 
 export async function updateActivityHandler(request, reply, fastify) {
