@@ -20,10 +20,10 @@ x-speakeasy-retries:
   retryConnectionErrors: true
 
 paths:
-  x-speakeasy-errors:
-    statusCodes:
-      - 5XX
-      - 429
+  # x-speakeasy-errors:
+  #   statusCodes:
+  #     - 5XX
+  #     - 429
 
   /api/v1/login:
     post:
