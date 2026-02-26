@@ -111,7 +111,48 @@ export async function listActivitiesHandler(request, reply, fastify) {
 }
 
 export async function createActivityHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
 
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const categoryInfo = await fastify.prisma.Category.findFirst({
+        where: {
+            category_name: request.body.categoryName
+        },
+        select: {
+            category_id: true
+        }
+    });
+
+    if (categoryInfo === null) {
+        reply.status(400);
+        return;
+    }
+
+    const activity = await fastify.prisma.User_Activity.create({
+        data: {
+            user_id: userInfo.user_id,
+            category_name: request.body.categoryName,
+            activity_deadline: request.body.activityDeadline,
+            details: request.body.details ?? null,
+            is_private: request.body.isPrivate ?? false
+        }
+    });
+
+    return {
+        activityId: activity.activity_id,
+        userId: Number(userInfo.user_id),
+        categoryName: request.body.categoryName,
+        activityStatus: activity.activity_status,
+        activityDeadline: request.body.activityDeadline,
+        details: request.body.details ?? null,
+        isPrivate: request.body.isPrivate ?? false
+    };
 }
 
 export async function getActivityByIdHandler(request, reply, fastify) {
