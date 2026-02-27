@@ -199,7 +199,71 @@ export async function getActivityByIdHandler(request, reply, fastify) {
 }
 
 export async function updateActivityHandler(request, reply, fastify) {
+    if (Object.keys(request.body).length === 0) {
+        reply.status(400);
+        return;
+    }
 
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const currentActivity = await fastify.prisma.User_Activity.findFirst({
+        where: {
+            activity_id: request.params.id
+        },
+        select: {
+            user_id: true,
+            category_name: true,
+            activity_status: true,
+            activity_deadline: true,
+            activity_start_timestamp: true,
+            details: true,
+            is_private: true
+        }
+    });
+
+    if (currentActivity === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (currentActivity.user_id !== userInfo.user_id) {
+        reply.status(403);
+        return;
+    }
+
+    const targetActivityStatus = request.body.activityStatus ?? currentActivity.activity_status;
+    const targetActivityDeadline = request.body.activityDeadline ?? currentActivity.activity_deadline;
+    const targetDetails = request.body.details ?? currentActivity.details;
+    const targetIsPrivate = request.body.isPrivate ?? currentActivity.is_private;
+
+    const updatedActivity = await fastify.prisma.User_Activity.update({
+        where: {
+            activity_id: request.params.id
+        },
+        data: {
+            activity_status: targetActivityStatus,
+            activity_deadline: targetActivityDeadline,
+            details: targetDetails,
+            is_private: targetIsPrivate
+        }
+    });
+
+    return {
+        activityId: request.params.id,
+        userId: userInfo.user_id,
+        categoryName: updatedActivity.category_name,
+        activityStartTimestamp: updatedActivity.activity_start_timestamp,
+        activityStatus: targetActivityStatus,
+        activityDeadline: targetActivityDeadline,
+        details: targetDetails,
+        isPrivate: targetIsPrivate
+    };
 }
 
 export async function deleteActivityHandler(request, reply, fastify) {
