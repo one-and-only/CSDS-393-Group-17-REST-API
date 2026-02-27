@@ -14,11 +14,32 @@ export default defineConfig({
         },
 
         async reseedCategoriesTable() {
-          await prisma.$executeRaw`DELETE FROM Category WHERE category_id NOT IN (1, 2, 3, 4);`;
+          await prisma.category.deleteMany({
+            where: {
+              category_id: {
+                notIn: [1, 2, 3, 4]
+              }
+            }
+          });
+
           await prisma.$executeRaw`REPLACE INTO Category (category_id, category_name, category_weight, category_description) VALUES (1, 'Academic', 3, 'Studying for an exam, completing coursework, etc.')`;
 
           return true;
         },
+
+        async reseedUserActivityTable() {
+          await prisma.user_Activity.deleteMany({
+            where: {
+              activity_id: {
+                not: 1
+              }
+            }
+          });
+
+          await prisma.$executeRaw`REPLACE INTO User_Activity (activity_id, user_id, category_name, activity_deadline, details) VALUES (1, 2, 'Professional', '2026-03-01 23:59:00', '')`;
+
+          return true;
+        }
       })
     },
     baseUrl: "http://localhost:3000/api/v1/"

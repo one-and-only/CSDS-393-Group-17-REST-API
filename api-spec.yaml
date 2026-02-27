@@ -6,7 +6,25 @@ info:
 servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
+
+x-speakeasy-retries:
+  strategy: backoff
+  backoff:
+    initialInterval: 1000
+    maxInterval: 60000
+    maxElapsedTime: 3600000
+    exponent: 1.3
+  statusCodes:
+    - 429
+    - 5XX
+  retryConnectionErrors: true
+
 paths:
+  # x-speakeasy-errors:
+  #   statusCodes:
+  #     - 5XX
+  #     - 429
+
   /api/v1/login:
     post:
       summary: Login the user and also return an access token the API client can use for further authentication
@@ -454,3 +472,315 @@ paths:
           description: Forbidden - only school admins can delete categories
         '404':
           description: Category not found
+
+  /api/v1/users/{id}/activities:
+    get:
+      summary: Get another user's activities (respects privacy)
+      operationId: getUserActivities
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: getAllOfUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed]
+      responses:
+        '200':
+          description: List of the user's activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+                  properties:
+                    activityId:
+                      type: integer
+                    userId:
+                      type: integer
+                    categoryName:
+                      type: string
+                    activityStartTimestamp:
+                      type: string
+                      format: date-time
+                    activityStatus:
+                      type: string
+                      enum: [active, completed]
+                    activityDeadline:
+                      type: string
+                      format: date-time
+                    details:
+                      type: string
+                    isPrivate:
+                      type: boolean
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - user profile is private and you are not friends
+        '404':
+          description: User not found
+
+  /api/v1/activities:
+    get:
+      summary: List the authenticated user's activities
+      operationId: listActivities
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: me
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, completed]
+      responses:
+        '200':
+          description: List of the user's activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+                  properties:
+                    activityId:
+                      type: integer
+                    userId:
+                      type: integer
+                    categoryName:
+                      type: string
+                    activityStartTimestamp:
+                      type: string
+                      format: date-time
+                    activityStatus:
+                      type: string
+                      enum: [active, completed]
+                    activityDeadline:
+                      type: string
+                      format: date-time
+                    details:
+                      type: string
+                    isPrivate:
+                      type: boolean
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+    post:
+      summary: Create a new activity
+      operationId: createActivity
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: create
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["categoryName", "activityDeadline"]
+              properties:
+                categoryName:
+                  type: string
+                activityDeadline:
+                  type: string
+                  format: date-time
+                details:
+                  type: string
+                isPrivate:
+                  type: boolean
+                  default: false
+                  description: If true, the post created on completion will default to private visibility
+      responses:
+        '201':
+          description: Successfully created activity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+                properties:
+                  activityId:
+                    type: integer
+                  userId:
+                    type: integer
+                  categoryName:
+                    type: string
+                  activityStartTimestamp:
+                    type: string
+                    format: date-time
+                  activityStatus:
+                    type: string
+                    enum: [active, completed]
+                  activityDeadline:
+                    type: string
+                    format: date-time
+                  details:
+                    type: string
+                  isPrivate:
+                    type: boolean
+        '400':
+          description: Bad request - validation failed or category not found
+        '401':
+          description: Unauthorized - invalid or missing access token
+
+  /api/v1/activities/{id}:
+    get:
+      summary: Get a specific activity by ID
+      operationId: getActivityById
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: get
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The activity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+                properties:
+                  activityId:
+                    type: integer
+                  userId:
+                    type: integer
+                  categoryName:
+                    type: string
+                  activityStartTimestamp:
+                    type: string
+                    format: date-time
+                  activityStatus:
+                    type: string
+                    enum: [active, completed]
+                  activityDeadline:
+                    type: string
+                    format: date-time
+                  details:
+                    type: string
+                  isPrivate:
+                    type: boolean
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+    patch:
+      summary: Update an activity (mark complete, edit details or deadline)
+      operationId: updateActivity
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: update
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                activityStatus:
+                  type: string
+                  enum: [active, completed]
+                  description: Setting to 'completed' auto-creates a post for this activity
+                activityDeadline:
+                  type: string
+                  format: date-time
+                details:
+                  type: string
+                isPrivate:
+                  type: boolean
+                  description: Controls the default visibility of the auto-created post on completion
+      responses:
+        '200':
+          description: Successfully updated activity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["activityId", "userId", "categoryName", "activityStatus", "activityDeadline"]
+                properties:
+                  activityId:
+                    type: integer
+                  userId:
+                    type: integer
+                  categoryName:
+                    type: string
+                  activityStartTimestamp:
+                    type: string
+                    format: date-time
+                  activityStatus:
+                    type: string
+                    enum: [active, completed]
+                  activityDeadline:
+                    type: string
+                    format: date-time
+                  details:
+                    type: string
+                  isPrivate:
+                    type: boolean
+        '400':
+          description: Bad request - validation failed
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+    delete:
+      summary: Delete an activity
+      operationId: deleteActivity
+      x-speakeasy-group: user.activities
+      x-speakeasy-name-override: delete
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully deleted activity
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this activity belongs to another user
+        '404':
+          description: Activity not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Access token returned from login/signup

@@ -159,15 +159,22 @@ describe('User Endpoints Unit Tests', () => {
   it('Getting public user profile fails with invalid user ID', () => {
     cy.request({
       url: "users/99",
-      method: "get",
-      failOnStatusCode: false
+      failOnStatusCode: false,
+      headers: {
+        "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
+      }
     }).then(response => {
       expect(response.status).to.equal(404, "Getting user profile should have failed with HTTP 404; different code was found instead!");
     });
   })
 
   it('Getting public user profile succeeds with valid user ID', () => {
-    cy.request("users/2").then(response => {
+    cy.request({
+      url: "users/2",
+      headers: {
+        "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
+      }
+    }).then(response => {
       expect(response.status).to.equal(200, "Getting user profile should have succeeded; non-success code was found instead!");
       expect(response.body).to.be.an("object");
       expect(response.body).to.deep.include({
@@ -190,7 +197,7 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer invalidBearer"
       },
-      body: {"username": "Updated"},
+      body: { "username": "Updated" },
       failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(401, "Updating own user profile should have failed with HTTP 401; different code was found instead!");
@@ -204,7 +211,7 @@ describe('User Endpoints Unit Tests', () => {
       headers: {
         "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
       },
-      body: {"username": "Updated"},
+      body: { "username": "Updated" },
       failOnStatusCode: false
     }).then(response => {
       expect(response.status).to.equal(404, "Updating own user profile should have failed with HTTP 400; different code was found instead!");
