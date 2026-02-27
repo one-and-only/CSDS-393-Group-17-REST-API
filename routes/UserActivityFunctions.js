@@ -267,5 +267,38 @@ export async function updateActivityHandler(request, reply, fastify) {
 }
 
 export async function deleteActivityHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const currentActivity = await fastify.prisma.User_Activity.findFirst({
+        where: {
+            activity_id: request.params.id
+        },
+        select: {
+            user_id: true,
+        }
+    });
+
+    if (currentActivity === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (currentActivity.user_id !== userInfo.user_id) {
+        reply.status(403);
+        return;
+    }
+
+    await fastify.prisma.User_Activity.delete({
+        where: {
+            activity_id: request.params.id
+        }
+    });
+
+    return;
 }
