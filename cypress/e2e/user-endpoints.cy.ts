@@ -43,7 +43,7 @@ describe('User Endpoints Unit Tests', () => {
     });
   })
 
-  it('Login succeeds with test user credentials', () => {
+  it('Login succeeds', () => {
     cy.request("POST", "login", { username: "UnitTester", password: "unitTester" }).then(response => {
       expect(response.status).to.equal(200, "Login should have succeeded; failed on login status return code check!");
       expect(response.body).to.haveOwnProperty(
@@ -131,7 +131,7 @@ describe('User Endpoints Unit Tests', () => {
     });
   })
 
-  it('Getting private user profile succeeds with valid bearer token', () => {
+  it('Getting private user profile succeeds', () => {
     cy.request({
       failOnStatusCode: false,
       method: "get",
@@ -168,7 +168,7 @@ describe('User Endpoints Unit Tests', () => {
     });
   })
 
-  it('Getting public user profile succeeds with valid user ID', () => {
+  it('Getting public user profile succeeds', () => {
     cy.request({
       url: "users/2",
       headers: {

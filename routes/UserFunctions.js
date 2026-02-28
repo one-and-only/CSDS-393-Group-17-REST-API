@@ -3,27 +3,23 @@ import { randomBytes } from "node:crypto";
 
 async function getUserProfile(prisma, userId = null, accessToken = null) {
     return await prisma.users.findFirst({
-        include: {
-            school: true
-        },
-        // TODO: optimize this section to minimize data transfer
-        // Ex: we don't need to select *all* of the school info
-        // and *all* of the user info
-        // but Prisma ORM doesn't currently allow both `select` and `include` at the same time
-
-        // select: {
-        //     user_id: true,
-        //     username: true,
-        //     first_name: true,
-        //     last_name: true,
-        //     email: true,
-        //     school_id: true,
-        //     school_name: true
-        // },
         where: {
-            access_token: accessToken !== null ? accessToken : undefined,
-            user_id: userId !== null ? userId : undefined,
+            access_token: accessToken ?? undefined,
+            user_id: userId ?? undefined,
             is_soft_deleted: false
+        },
+        select: {
+            user_id: true,
+            username: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            school: {
+                select: {
+                    school_id: true,
+                    school_name: true
+                }
+            }
         }
     });
 }
@@ -108,7 +104,7 @@ export async function getCurrentUserHandler(request, reply, fastify) {
         userId: user.user_id,
         firstName: user.first_name,
         lastName: user.last_name,
-        schoolId: user.school_id,
+        schoolId: user.school.school_id,
         email: user.email,
         username: user.username,
         schoolName: user.school.school_name
@@ -132,7 +128,7 @@ export async function getUserByIdHandler(request, reply, fastify) {
         userId: user.user_id,
         firstName: user.first_name,
         lastName: user.last_name,
-        schoolId: user.school_id,
+        schoolId: user.school.school_id,
         email: user.email,
         username: user.username,
         schoolName: user.school.school_name
@@ -158,8 +154,18 @@ export async function updateUserHandler(request, reply, fastify) {
     }
 
     const userInfo = await fastify.prisma.users.findFirst({
-        include: {
-            school: true
+        select: {
+            user_id: true,
+            username: true,
+            first_name: true,
+            last_name: true,
+            email: true,
+            school: {
+                select: {
+                    school_id: true,
+                    school_name: true,
+                }
+            }
         },
         where: {
             access_token: request.headers.authorization.substring(7)
@@ -197,7 +203,7 @@ export async function updateUserHandler(request, reply, fastify) {
         firstName: targetFirstName,
         lastName: targetLastName,
         email: userInfo.email,
-        schoolId: userInfo.school_id,
+        schoolId: userInfo.school.school_id,
         schoolName: userInfo.school.school_name
     };
 }
