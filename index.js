@@ -44,7 +44,7 @@ fastify.register(oasFastify, { spec, handler });
 fastify.prisma = prisma;
 
 try {
-  await fastify.listen({ port: 3000 })
+  await fastify.listen({ host: "0.0.0.0", port: 3000 })
 } catch (err) {
   console.log(err);
   process.exit(1)
