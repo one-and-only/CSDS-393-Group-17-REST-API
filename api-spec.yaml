@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   title: Sensei Productivity REST API
   description: REST API for the Sensei Productivity social media app.
-  version: 1.1.0
+  version: 1.2.0
 servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
@@ -477,7 +477,7 @@ paths:
     get:
       summary: Get another user's activities (respects privacy)
       operationId: getUserActivities
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: getAllOfUser
       security:
         - BearerAuth: []
@@ -534,7 +534,7 @@ paths:
     get:
       summary: List the authenticated user's activities
       operationId: listActivities
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: me
       security:
         - BearerAuth: []
@@ -581,7 +581,7 @@ paths:
     post:
       summary: Create a new activity
       operationId: createActivity
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: create
       security:
         - BearerAuth: []
@@ -641,7 +641,7 @@ paths:
     get:
       summary: Get a specific activity by ID
       operationId: getActivityById
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: get
       security:
         - BearerAuth: []
@@ -689,7 +689,7 @@ paths:
     patch:
       summary: Update an activity (mark complete, edit details or deadline)
       operationId: updateActivity
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: update
       security:
         - BearerAuth: []
@@ -758,7 +758,7 @@ paths:
     delete:
       summary: Delete an activity
       operationId: deleteActivity
-      x-speakeasy-group: user.activities
+      x-speakeasy-group: users.activities
       x-speakeasy-name-override: delete
       security:
         - BearerAuth: []
