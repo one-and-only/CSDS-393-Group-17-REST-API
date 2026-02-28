@@ -1,6 +1,6 @@
 {
   "name": "csds-393-group-17-rest-api",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
