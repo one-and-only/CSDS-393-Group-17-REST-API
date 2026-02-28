@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import * as UserFuctions from "./routes/UserFunctions.js";
 import * as SchoolFunctions from "./routes/SchoolFunctions.js";
 import * as CategoryFunctions from "./routes/CategoryFunctions.js";
-import * as UserActivityFunction from "./routes/UserActivityFunctions.js";
+import * as UserActivityFunctions from "./routes/UserActivityFunctions.js";
+import * as ActivityPostFunctions from "./routes/ActivityPostFunctions.js";
 
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
@@ -31,12 +32,17 @@ const handler = {
   createCategory: CategoryFunctions.createCategoryHandler,
   updateCategory: CategoryFunctions.updateCategoryHandler,
   deleteCategory: CategoryFunctions.deleteCategoryHandler,
-  getUserActivities: UserActivityFunction.getUserActivitiesHandler,
-  listActivities: UserActivityFunction.listActivitiesHandler,
-  createActivity: UserActivityFunction.createActivityHandler,
-  getActivityById: UserActivityFunction.getActivityByIdHandler,
-  updateActivity: UserActivityFunction.updateActivityHandler,
-  deleteActivity: UserActivityFunction.deleteActivityHandler
+  getUserActivities: UserActivityFunctions.getUserActivitiesHandler,
+  listActivities: UserActivityFunctions.listActivitiesHandler,
+  createActivity: UserActivityFunctions.createActivityHandler,
+  getActivityById: UserActivityFunctions.getActivityByIdHandler,
+  updateActivity: UserActivityFunctions.updateActivityHandler,
+  deleteActivity: UserActivityFunctions.deleteActivityHandler,
+  getUserPosts: ActivityPostFunctions.getUserPostsHandler,
+  getFeed: ActivityPostFunctions.getFeedHandler,
+  getPostById: ActivityPostFunctions.getPostByIdHandler,
+  updatePost: ActivityPostFunctions.updatePostHandler,
+  deletePost: ActivityPostFunctions.deletePostHandler
 };
 
 fastify.register(oasFastify, { spec, handler });
