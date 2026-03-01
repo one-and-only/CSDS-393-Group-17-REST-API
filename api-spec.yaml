@@ -1173,7 +1173,7 @@ paths:
         '404':
           description: Friend request not found
 
-  /api/v1/users/{id}/friends/{friendId}:
+  /api/v1/users/friends/{friendId}:
     delete:
       summary: Remove a friend
       operationId: removeFriend
@@ -1182,11 +1182,6 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
         - name: friendId
           in: path
           required: true

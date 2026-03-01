@@ -48,7 +48,8 @@ const handler = {
   sendFriendRequest: FriendFunctions.sendFriendRequestHandler,
   acceptFriendRequest: FriendFunctions.acceptFriendRequestHandler,
   rejectFriendRequest: FriendFunctions.rejectFriendRequestHandler,
-  pendingFriendRequests: FriendFunctions.pendingFriendRequestsHandler
+  pendingFriendRequests: FriendFunctions.pendingFriendRequestsHandler,
+  removeFriend: FriendFunctions.removeFriendHandler
 };
 
 fastify.register(oasFastify, { spec, handler });

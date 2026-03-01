@@ -19,3 +19,7 @@ export async function acceptFriendRequestHandler(request, reply, fastify) {
 export async function rejectFriendRequestHandler(request, reply, fastify) {
 
 }
+
+export async function removeFriendHandler(request, reply, fastify) {
+    
+}
