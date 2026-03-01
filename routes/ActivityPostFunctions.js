@@ -106,7 +106,61 @@ export async function getPostByIdHandler(request, reply, fastify) {
 }
 
 export async function updatePostHandler(request, reply, fastify) {
+    if (Object.keys(request.body).length === 0) {
+        reply.status(400);
+        return;
+    }
 
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const currentPost = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true,
+            caption: true,
+            post_status: true
+        }
+    });
+
+    if (currentPost === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (currentPost.user_id !== currentPost.user_id) {
+        reply.status(403);
+        return;
+    }
+
+    const targetCaption = request.body.caption ?? currentPost.caption;
+    const targetPostStatus = request.body.postStatus ?? currentPost.post_status;
+    const updatedPost = await fastify.prisma.User_Activity_Posts.update({
+        where: {
+            post_id: request.params.id
+        },
+        data: {
+            caption: targetCaption,
+            post_status: targetPostStatus
+        }
+    });
+
+    return {
+        postId: updatedPost.post_id,
+        userId: userInfo.user_id,
+        categoryName: updatedPost.category_name,
+        activityId: updatedPost.activity_id,
+        postDate: updatedPost.post_date,
+        postStatus: updatedPost.post_status,
+        caption: updatedPost.caption
+    };
 }
 
 export async function deletePostHandler(request, reply, fastify) {
