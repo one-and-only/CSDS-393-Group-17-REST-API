@@ -59,7 +59,50 @@ export async function getFeedHandler(request, reply, fastify) {
 }
 
 export async function getPostByIdHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const post = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            post_id: true,
+            category_name: true,
+            activity_id: true,
+            post_date: true,
+            post_status: true,
+            caption: true,
+            user_id: true
+        }
+    });
+
+    if (post === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (post.user_id !== userInfo.user_id) {
+        const areFriends = await areUsersFriends(fastify.prisma, userInfo.user_id, post.user_id);
+        if (!areFriends) {
+            // TODO implement private profile checks once we have user table columns for private profile boolean
+        }
+    }
+
+    return {
+        postId: post.post_id,
+        userId: userInfo.user_id,
+        categoryName: post.category_name,
+        activityId: post.activity_id,
+        postDate: post.post_date,
+        postStatus: post.post_status,
+        caption: post.caption
+    };
 }
 
 export async function updatePostHandler(request, reply, fastify) {

@@ -97,7 +97,7 @@ describe('User Activity Posts Endpoints Unit Tests', () => {
                 "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
             }
         }).then(response => {
-            expect(response.status).to.equal(401, "Getting post by ID should have failed with HTTP 401; different code was found instead!");
+            expect(response.status).to.equal(404, "Getting post by ID should have failed with HTTP 404; different code was found instead!");
         });
     });
 
