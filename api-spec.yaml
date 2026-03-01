@@ -782,8 +782,8 @@ paths:
     get:
       summary: Get a user's posts (respects post visibility)
       operationId: getUserPosts
-      x-speakeasy-group: posts
-      x-speakeasy-name-override: getByUser
+      x-speakeasy-group: users.posts
+      x-speakeasy-name-override: getByUserId
       security:
         - BearerAuth: []
       parameters:
@@ -830,7 +830,7 @@ paths:
     get:
       summary: Get the social feed of posts from the authenticated user's friends
       operationId: getFeed
-      x-speakeasy-group: posts
+      x-speakeasy-group: users.posts
       x-speakeasy-name-override: feed
       security:
         - BearerAuth: []
@@ -891,8 +891,8 @@ paths:
     get:
       summary: Get a specific post by ID
       operationId: getPostById
-      x-speakeasy-group: posts
-      x-speakeasy-name-override: get
+      x-speakeasy-group: users.posts
+      x-speakeasy-name-override: getByPostId
       security:
         - BearerAuth: []
       parameters:
@@ -936,7 +936,7 @@ paths:
     patch:
       summary: Update a post's caption or visibility
       operationId: updatePost
-      x-speakeasy-group: posts
+      x-speakeasy-group: users.posts
       x-speakeasy-name-override: update
       security:
         - BearerAuth: []
@@ -995,7 +995,7 @@ paths:
     delete:
       summary: Delete a post
       operationId: deletePost
-      x-speakeasy-group: posts
+      x-speakeasy-group: users.posts
       x-speakeasy-name-override: delete
       security:
         - BearerAuth: []
