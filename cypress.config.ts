@@ -45,6 +45,42 @@ export default defineConfig({
           return await prisma.$transaction([
             prisma.$executeRaw`REPLACE INTO User_Activity_Posts (post_id, user_id, category_name, activity_id, post_date, post_status, caption) VALUES (1, 2, 'Professional', 1, '2026-02-28 22:15:02', 'public', 'This is a test post! Nothing much going on here...');`
           ])
+        },
+
+        // tasks used for friend request unit tests to work correctly
+        async clearFriendRequestsTable() {
+          return await prisma.$transaction([
+            prisma.friend_Requests.deleteMany({})
+          ])
+        },
+
+        async prepAcceptedFriendRequests() {
+          const [res] = await prisma.$transaction([
+            prisma.friend_Requests.create({
+              data: {
+                friend_request_id: 1,
+                initiator_user_id: 2,
+                target_user_id: 3,
+                status: "accepted"
+              }
+            })
+          ]);
+          return !!res;
+        },
+
+        async prepPendingFriendRequests() {
+          const [res] = await prisma.$transaction([
+            prisma.friend_Requests.create({
+              data: {
+                friend_request_id: 1,
+                initiator_user_id: 2,
+                target_user_id: 3,
+                status: "pending"
+              }
+            })
+          ]);
+
+          return !!res;
         }
       })
     },
