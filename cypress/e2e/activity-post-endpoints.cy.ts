@@ -39,7 +39,7 @@ describe('User Activity Posts Endpoints Unit Tests', () => {
             }
         }).then(response => {
             expect(response.status).to.equal(200, "Getting user activity posts by user ID should have succeeded; got non-success code instead!");
-            expect(response.body).to.be.an("object");
+            expect(response.body).to.be.an("array");
         });
     });
 

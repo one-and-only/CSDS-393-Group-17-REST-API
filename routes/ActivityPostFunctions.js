@@ -1,5 +1,57 @@
-export async function getUserPostsHandler(request, reply, fastify) {
+import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
+export async function getUserPostsHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const targetExistsCheck = await fastify.prisma.users.findFirst({
+        where: {
+            user_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+    if (targetExistsCheck === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (userInfo.user_id !== request.params.id) {
+        const areFriends = await areUsersFriends(fastify.prisma, userInfo.user_id, request.params.id);
+        if (!areFriends) {
+            // TODO implement private profile checks once we have user table columns for private profile boolean
+        }
+    }
+
+    const userPosts = await fastify.prisma.User_Activity_Posts.findMany({
+        where: {
+            user_id: userInfo.user_id
+        },
+        select: {
+            post_id: true,
+            category_name: true,
+            activity_id: true,
+            post_date: true,
+            post_status: true,
+            caption: true
+        }
+    });
+
+    return userPosts.map(post => ({
+        postId: post.post_id,
+        userId: userInfo.user_id,
+        categoryName: post.category_name,
+        activityId: post.activity_id,
+        postDate: post.post_date,
+        postStatus: post.post_status,
+        caption: post.caption
+    }));
 }
 
 export async function getFeedHandler(request, reply, fastify) {

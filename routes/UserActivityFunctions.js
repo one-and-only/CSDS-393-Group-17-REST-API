@@ -1,27 +1,4 @@
-import { getUserAuthInfo } from "../lib/users.js";
-
-async function areUsersFriends(prisma, userId, targetPotentialFriendId) {
-    const friendInfo = await prisma.User_Friends.findFirst({
-        where: {
-            OR: [
-                {
-                    user_id: userId,
-                    friend_id: targetPotentialFriendId,
-                },
-                {
-                    user_id: targetPotentialFriendId,
-                    friend_id: userId,
-                },
-            ],
-        },
-    });
-
-    if (friendInfo === null) {
-        return false;
-    }
-
-    return true;
-}
+import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
 export async function getUserActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
