@@ -55,7 +55,16 @@ export async function getUserPostsHandler(request, reply, fastify) {
 }
 
 export async function getFeedHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    // TODO implement getting posts feed once friending is done
+    reply.status(501);
 }
 
 export async function getPostByIdHandler(request, reply, fastify) {
