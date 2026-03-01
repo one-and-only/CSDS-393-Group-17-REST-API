@@ -9,6 +9,7 @@ import * as SchoolFunctions from "./routes/SchoolFunctions.js";
 import * as CategoryFunctions from "./routes/CategoryFunctions.js";
 import * as UserActivityFunctions from "./routes/UserActivityFunctions.js";
 import * as ActivityPostFunctions from "./routes/ActivityPostFunctions.js";
+import * as FriendFunctions from "./routes/FriendFunctions.js";
 
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
@@ -42,7 +43,11 @@ const handler = {
   getFeed: ActivityPostFunctions.getFeedHandler,
   getPostById: ActivityPostFunctions.getPostByIdHandler,
   updatePost: ActivityPostFunctions.updatePostHandler,
-  deletePost: ActivityPostFunctions.deletePostHandler
+  deletePost: ActivityPostFunctions.deletePostHandler,
+  listFriends: FriendFunctions.listFriendsHandler,
+  sendFriendRequest: FriendFunctions.sendFriendRequestHandler,
+  acceptFriendRequest: FriendFunctions.acceptFriendRequestHandler,
+  rejectFriendRequest: FriendFunctions.rejectFriendRequestHandler
 };
 
 fastify.register(oasFastify, { spec, handler });
