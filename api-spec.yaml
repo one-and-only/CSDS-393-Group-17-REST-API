@@ -1,3 +1,7 @@
+# Partially authored by Claude (Anthropic) — claude-sonnet-4-6
+# Schema was heavily adapted from original LLM response
+# To conform to project requirements
+
 openapi: 3.0.0
 info:
   title: Sensei Productivity REST API
@@ -1014,6 +1018,153 @@ paths:
           description: Forbidden - this post belongs to another user
         '404':
           description: Post not found
+
+  /api/v1/users/{id}/friends:
+    get:
+      summary: List a user's friends
+      operationId: listFriends
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: list
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of the user's friends
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+                  properties:
+                    userId:
+                      type: integer
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    username:
+                      type: string
+                    email:
+                      type: string
+                    schoolId:
+                      type: integer
+                    schoolName:
+                      type: string
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '404':
+          description: User not found
+
+  /api/v1/users/{id}/friend-request:
+    post:
+      summary: Send a friend request to a user
+      operationId: sendFriendRequest
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: sendRequest
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Friend request sent successfully
+        '400':
+          description: Bad request - already friends or request already pending
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '404':
+          description: User not found
+
+  /api/v1/friend-requests/{id}/accept:
+    patch:
+      summary: Accept a pending friend request
+      operationId: acceptFriendRequest
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: accept
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user_id of the user whose request you are accepting
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend request accepted
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this request was not sent to you
+        '404':
+          description: Friend request not found
+
+  /api/v1/friend-requests/{id}/reject:
+    patch:
+      summary: Reject a pending friend request
+      operationId: rejectFriendRequest
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: reject
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The user_id of the user whose request you are rejecting
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend request rejected
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - this request was not sent to you
+        '404':
+          description: Friend request not found
+
+  /api/v1/users/{id}/friends/{friendId}:
+    delete:
+      summary: Remove a friend
+      operationId: removeFriend
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: remove
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: friendId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Friend removed successfully
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '403':
+          description: Forbidden - can only remove friends from your own account
+        '404':
+          description: Friendship not found
 
 components:
   securitySchemes:
