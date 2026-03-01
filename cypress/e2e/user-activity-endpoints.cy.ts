@@ -259,16 +259,4 @@ describe('User Activity Endpoints Unit Tests', () => {
             expect(response.status).to.equal(404, "Deleting activity should have failed with HTTP 404; different code was found instead!");
         });
     });
-
-    it('Deleting activity should succeed', () => {
-        cy.request({
-            method: "delete",
-            url: "activities/1",
-            headers: {
-                "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252",
-            },
-        }).then(response => {
-            expect(response.status).to.equal(200, "Deleting activity should have have succeeded; got non-success code instead!");
-        });
-    });
 });

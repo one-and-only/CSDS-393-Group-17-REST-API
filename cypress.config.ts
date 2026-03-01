@@ -35,7 +35,9 @@ export default defineConfig({
                 }
               }
             }),
-            prisma.$executeRaw`REPLACE INTO User_Activity (activity_id, user_id, category_name, activity_deadline, details) VALUES (1, 2, 'Professional', '2026-03-01 23:59:00', '');`
+            prisma.$executeRaw`SET FOREIGN_KEY_CHECKS = 0;`,
+            prisma.$executeRaw`REPLACE INTO User_Activity (activity_id, user_id, category_name, activity_deadline, details) VALUES (1, 2, 'Professional', '2026-03-01 23:59:00', '');`,
+            prisma.$executeRaw`SET FOREIGN_KEY_CHECKS = 1;`
           ]);
         },
 
