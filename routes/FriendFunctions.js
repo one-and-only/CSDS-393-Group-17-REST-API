@@ -4,6 +4,10 @@ export async function listFriendsHandler(request, reply, fastify) {
 
 }
 
+export async function pendingFriendRequestsHandler(request, reply, fastify) {
+
+}
+
 export async function sendFriendRequestHandler(request, reply, fastify) {
 
 }

@@ -1062,6 +1062,42 @@ paths:
           description: Unauthorized - invalid or missing access token
         '404':
           description: User not found
+  
+  /api/v1/users/{id}/friends/pending:
+    get:
+      summary: Get all pending friend requests
+      operationId: pendingFriendRequests
+      x-speakeasy-group: users.friends
+      x-speakeasy-name-override: pending
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of pending friend requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: ["userId", "firstName", "lastName", "username", "email", "schoolId", "schoolName"]
+                  properties:
+                    userId:
+                      type: integer
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    username:
+                      type: string
+                    email:
+                      type: string
+                    schoolId:
+                      type: integer
+                    schoolName:
+                      type: string
+        '401':
+          description: Unauthorized - invalid or missing access token
 
   /api/v1/users/{id}/friend-request:
     post:
