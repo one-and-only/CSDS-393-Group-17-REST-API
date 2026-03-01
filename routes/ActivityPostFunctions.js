@@ -110,5 +110,36 @@ export async function updatePostHandler(request, reply, fastify) {
 }
 
 export async function deletePostHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const postCheck = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+
+    if (postCheck === null) {
+        reply.status(404);
+        return;
+    }
+
+    if (postCheck.user_id !== postCheck.user_id) {
+        reply.status(403);
+        return;
+    }
+
+    await fastify.prisma.User_Activity_Posts.delete({
+        where: {
+            post_id: request.params.id
+        }
+    });
 }
