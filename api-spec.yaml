@@ -1188,8 +1188,6 @@ paths:
           description: Friend removed successfully
         '401':
           description: Unauthorized - invalid or missing access token
-        '403':
-          description: Forbidden - can only remove friends from your own account
         '404':
           description: Friendship not found
 

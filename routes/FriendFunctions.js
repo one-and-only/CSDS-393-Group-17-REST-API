@@ -225,5 +225,42 @@ export async function rejectFriendRequestHandler(request, reply, fastify) {
 }
 
 export async function removeFriendHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const friendship = await fastify.prisma.Friend_Requests.findFirst({
+        where: {
+            OR: [
+                {
+                    initiator_user_id: userInfo.user_id,
+                    target_user_id: request.params.friendId,
+                    status: "accepted"
+                },
+                {
+                    initiator_user_id: request.params.friendId,
+                    target_user_id: userInfo.user_id,
+                    status: "accepted"
+                },
+            ],
+        },
+        select: {
+            friend_request_id: true
+        }
+    });
+
+    if (friendship === null) {
+        reply.status(404);
+        return;
+    }
+
+    await fastify.prisma.Friend_Requests.delete({
+        where: {
+            friend_request_id: friendship.friend_request_id
+        }
+    });
 }
