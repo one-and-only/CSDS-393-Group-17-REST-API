@@ -1,5 +1,5 @@
 describe('Friend Endpoints Unit Tests', () => {
-    afterEach(() => {
+    beforeEach(() => {
         cy.task('clearFriendRequestsTable');
     });
 
@@ -116,7 +116,7 @@ describe('Friend Endpoints Unit Tests', () => {
                 "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
             }
         }).then(response => {
-            expect(response.status).to.equal(200, "Sending friend request should have succeeded; got non-success code instead!");
+            expect(response.status).to.equal(201, "Sending friend request should have succeeded; got non-success code instead!");
         });
     });
 
