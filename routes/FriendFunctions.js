@@ -1,7 +1,78 @@
 import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
 export async function listFriendsHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const targetUserCheck = await fastify.prisma.users.findFirst({
+        where: {
+            user_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+    if (targetUserCheck === null) {
+        reply.status(404);
+        return;
+    }
+
+    const friendsList = await fastify.prisma.Friend_Requests.findMany({
+        where: {
+            OR: [
+                { initiator_user_id: request.params.id, status: "accepted" },
+                { target_user_id: request.params.id, status: "accepted" }
+            ]
+        },
+        select: {
+            users_Friend_Requests_initiator_user_idTousers: {
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    username: true,
+                    email: true,
+                    school: {
+                        select: { school_id: true, school_name: true }
+                    }
+                }
+            },
+            users_Friend_Requests_target_user_idTousers: {
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    username: true,
+                    email: true,
+                    school: {
+                        select: { school_id: true, school_name: true }
+                    }
+                }
+            }
+        }
+    });
+
+    return friendsList.map(friendEntry => {
+        // determine which side of the relationship is the friend (not the current user)
+        const friend = Number(friendEntry.users_Friend_Requests_initiator_user_idTousers.user_id) === request.params.id
+            ? friendEntry.users_Friend_Requests_target_user_idTousers
+            : friendEntry.users_Friend_Requests_initiator_user_idTousers;
+
+        return {
+            userId: Number(friend.user_id),
+            firstName: friend.first_name,
+            lastName: friend.last_name,
+            username: friend.username,
+            email: friend.email,
+            schoolId: Number(friend.school.school_id),
+            schoolName: friend.school.school_name,
+        };
+    });
 }
 
 export async function pendingFriendRequestsHandler(request, reply, fastify) {
@@ -21,5 +92,5 @@ export async function rejectFriendRequestHandler(request, reply, fastify) {
 }
 
 export async function removeFriendHandler(request, reply, fastify) {
-    
+
 }

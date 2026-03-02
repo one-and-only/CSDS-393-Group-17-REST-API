@@ -1,7 +1,7 @@
 import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
 export async function getUserActivitiesHandler(request, reply, fastify) {
-    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const accessToken = (request.headers.authorization ?? "").substring(7);
     const targetUserId = request.params.id;
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
