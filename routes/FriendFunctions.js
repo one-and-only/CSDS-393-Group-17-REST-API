@@ -155,7 +155,38 @@ export async function sendFriendRequestHandler(request, reply, fastify) {
 }
 
 export async function acceptFriendRequestHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const friendRequest = await fastify.prisma.Friend_Requests.findFirst({
+        where: {
+            target_user_id: userInfo.user_id,
+            initiator_user_id: request.params.id,
+            status: "pending"
+        },
+        select: {
+            friend_request_id: true
+        }
+    });
+
+    if (friendRequest === null) {
+        reply.status(404);
+        return;
+    }
+
+    await fastify.prisma.Friend_Requests.update({
+        where: {
+            friend_request_id: friendRequest.friend_request_id
+        },
+        data: {
+            status: "accepted"
+        }
+    });
 }
 
 export async function rejectFriendRequestHandler(request, reply, fastify) {

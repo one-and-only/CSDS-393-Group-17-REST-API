@@ -1143,8 +1143,6 @@ paths:
           description: Friend request accepted
         '401':
           description: Unauthorized - invalid or missing access token
-        '403':
-          description: Forbidden - this request was not sent to you
         '404':
           description: Friend request not found
 
