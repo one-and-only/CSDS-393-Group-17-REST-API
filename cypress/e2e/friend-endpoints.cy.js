@@ -167,50 +167,52 @@ describe('Friend Endpoints Unit Tests', () => {
         });
     });
 
-    // // Reject pending friend request
-    // it('Rejecting friend request should fail due to invalid bearer token', () => {
-    //     cy.task('prepPendingFriendRequests');
+    // Reject pending friend request
+    // in this group; using bearer of second test user because rejecting is from
+    // the requested user's perspective
+    it('Rejecting friend request should fail due to invalid bearer token', () => {
+        cy.task('prepPendingFriendRequests');
 
-    //     cy.request({
-    //         failOnStatusCode: false,
-    //         method: "patch",
-    //         url: "friend-requests/3/reject",
-    //         headers: {
-    //             "Authorization": "Bearer invalidBearer"
-    //         }
-    //     }).then(response => {
-    //         expect(response.status).to.equal(401, "Rejecting friend request should have failed with HTTP 401; different code was found instead!");
-    //     });
-    // });
+        cy.request({
+            failOnStatusCode: false,
+            method: "patch",
+            url: "friend-requests/2/reject",
+            headers: {
+                "Authorization": "Bearer invalidBearer"
+            }
+        }).then(response => {
+            expect(response.status).to.equal(401, "Rejecting friend request should have failed with HTTP 401; different code was found instead!");
+        });
+    });
 
-    // it('Rejecting friend request should fail due to invalid user ID', () => {
-    //     cy.task('prepPendingFriendRequests');
+    it('Rejecting friend request should fail due to invalid user ID', () => {
+        cy.task('prepPendingFriendRequests');
 
-    //     cy.request({
-    //         failOnStatusCode: false,
-    //         method: "patch",
-    //         url: "friend-requests/3/reject",
-    //         headers: {
-    //             "Authorization": "Bearer invalidBearer"
-    //         }
-    //     }).then(response => {
-    //         expect(response.status).to.equal(404, "Rejecting friend request should have failed with HTTP 404; different code was found instead!");
-    //     });
-    // });
+        cy.request({
+            failOnStatusCode: false,
+            method: "patch",
+            url: "friend-requests/99/reject",
+            headers: {
+                "Authorization": "Bearer 2063fef58d79e1b052b62703399fb76d3a27c3c95014f519ddd9a756dfa0d5e7b5aaddbed059ffe269ad6304504763092e6cb8854c6ec56896f9e9d3238abf3a"
+            }
+        }).then(response => {
+            expect(response.status).to.equal(404, "Rejecting friend request should have failed with HTTP 404; different code was found instead!");
+        });
+    });
 
-    // it('Rejecting friend request should succeed', () => {
-    //     cy.task('prepPendingFriendRequests');
+    it('Rejecting friend request should succeed', () => {
+        cy.task('prepPendingFriendRequests');
 
-    //     cy.request({
-    //         method: "patch",
-    //         url: "friend-requests/3/reject",
-    //         headers: {
-    //             "Authorization": "Bearer 9d2272fd048bfeedda522935244fc4450fb61a9da6f7b7cea529c6c11033e9efee6b140b6e4b372f0c81a07a6e040be5150f506922e8a5c47719f7be2c707252"
-    //         }
-    //     }).then(response => {
-    //         expect(response.status).to.equal(200, "Rejecting friend request should have succeeded; got non-success code instead!");
-    //     });
-    // });
+        cy.request({
+            method: "patch",
+            url: "friend-requests/2/reject",
+            headers: {
+                "Authorization": "Bearer 2063fef58d79e1b052b62703399fb76d3a27c3c95014f519ddd9a756dfa0d5e7b5aaddbed059ffe269ad6304504763092e6cb8854c6ec56896f9e9d3238abf3a"
+            }
+        }).then(response => {
+            expect(response.status).to.equal(200, "Rejecting friend request should have succeeded; got non-success code instead!");
+        });
+    });
 
     // // Remove friend
     // it('Removing friend should fail due to invalid bearer token', () => {
