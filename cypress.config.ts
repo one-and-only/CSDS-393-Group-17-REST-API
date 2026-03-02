@@ -8,7 +8,13 @@ export default defineConfig({
         // drop test artifacts
         async reseedUsersTable() {
           return await prisma.$transaction([
-            prisma.$executeRaw`DELETE FROM users WHERE user_id NOT IN [2, 3];`,
+            prisma.users.deleteMany({
+              where: {
+                user_id: {
+                  notIn: [2, 3]
+                }
+              }
+            }),
             prisma.$executeRaw`UPDATE users SET is_soft_deleted = 0, first_name = 'Unit', last_name = 'Test', username = 'UnitTester' WHERE user_id = 2;`,
             prisma.$executeRaw`UPDATE users SET is_soft_deleted = 0, first_name = 'Unit', last_name = 'Test Jr.', username = 'UnitTester2' WHERE user_id = 3;`,
           ]);
