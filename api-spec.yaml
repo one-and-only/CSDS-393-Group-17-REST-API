@@ -1063,7 +1063,7 @@ paths:
         '404':
           description: User not found
   
-  /api/v1/users/{id}/friends/pending:
+  /api/v1/users/friends/pending:
     get:
       summary: Get all pending friend requests
       operationId: pendingFriendRequests
