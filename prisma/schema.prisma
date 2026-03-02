@@ -43,23 +43,23 @@ model school_admin {
 }
 
 model users {
-  user_id                                    BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
-  first_name                                 String                @db.VarChar(255)
-  last_name                                  String                @db.VarChar(255)
-  school_id                                  BigInt                @db.UnsignedBigInt
-  username                                   String                @unique(map: "username") @db.VarChar(255)
-  password                                   String                @db.Char(97)
-  access_token                               String?               @db.Char(128)
-  email                                      String                @db.VarChar(255)
-  is_soft_deleted                            Boolean               @default(false)
-  role_id                                    Int                   @default(0) @db.UnsignedTinyInt
-  is_banned                                  Boolean               @default(false)
-  user_points                                Int                   @default(0) @db.UnsignedInt
-  User_Activity                              User_Activity[]
-  User_Activity_Posts                        User_Activity_Posts[]
-  User_Friends_User_Friends_user_idTousers   User_Friends[]        @relation("User_Friends_user_idTousers")
-  User_Friends_User_Friends_friend_idTousers User_Friends[]        @relation("User_Friends_friend_idTousers")
-  school                                     school                @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
+  user_id                                                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  first_name                                               String                @db.VarChar(255)
+  last_name                                                String                @db.VarChar(255)
+  school_id                                                BigInt                @db.UnsignedBigInt
+  username                                                 String                @unique(map: "username") @db.VarChar(255)
+  password                                                 String                @db.Char(97)
+  access_token                                             String?               @db.Char(128)
+  email                                                    String                @db.VarChar(255)
+  is_soft_deleted                                          Boolean               @default(false)
+  role_id                                                  Int                   @default(0) @db.UnsignedTinyInt
+  is_banned                                                Boolean               @default(false)
+  user_points                                              Int                   @default(0) @db.UnsignedInt
+  Friend_Requests_Friend_Requests_target_user_idTousers    Friend_Requests[]     @relation("Friend_Requests_target_user_idTousers")
+  Friend_Requests_Friend_Requests_initiator_user_idTousers Friend_Requests[]     @relation("Friend_Requests_initiator_user_idTousers")
+  User_Activity                                            User_Activity[]
+  User_Activity_Posts                                      User_Activity_Posts[]
+  school                                                   school                @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
 
   @@index([school_id], map: "school_id")
 }
@@ -98,16 +98,6 @@ model User_Activity_Posts {
   @@index([user_id], map: "user_id")
 }
 
-model User_Friends {
-  user_id                             BigInt @db.UnsignedBigInt
-  friend_id                           BigInt @db.UnsignedBigInt
-  users_User_Friends_user_idTousers   users  @relation("User_Friends_user_idTousers", fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_1")
-  users_User_Friends_friend_idTousers users  @relation("User_Friends_friend_idTousers", fields: [friend_id], references: [user_id], onUpdate: Restrict, map: "User_Friends_ibfk_2")
-
-  @@id([user_id, friend_id])
-  @@index([friend_id], map: "User_Friends_ibfk_2")
-}
-
 model Global_Challenges {
   challenge_id              Int       @id @default(autoincrement())
   challenge_title           String    @db.VarChar(255)
@@ -127,4 +117,21 @@ model School_Challenges {
   school                    school    @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "School_Challenges_ibfk_1")
 
   @@index([school_id], map: "school_id")
+}
+
+model Friend_Requests {
+  friend_request_id                              BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  initiator_user_id                              BigInt                 @db.UnsignedBigInt
+  target_user_id                                 BigInt                 @db.UnsignedBigInt
+  status                                         Friend_Requests_status @default(pending)
+  users_Friend_Requests_target_user_idTousers    users                  @relation("Friend_Requests_target_user_idTousers", fields: [target_user_id], references: [user_id], onUpdate: Restrict, map: "Friend_Requests_users_user_id_fk")
+  users_Friend_Requests_initiator_user_idTousers users                  @relation("Friend_Requests_initiator_user_idTousers", fields: [initiator_user_id], references: [user_id], onUpdate: Restrict, map: "Friend_Requests_users_user_id_fk_2")
+
+  @@unique([initiator_user_id, target_user_id], map: "Friend_Requests_pk_2")
+  @@index([target_user_id], map: "Friend_Requests_users_user_id_fk")
+}
+
+enum Friend_Requests_status {
+  pending
+  accepted
 }

@@ -25,7 +25,7 @@ describe('School Endpoints Unit Tests', () => {
                 schoolId: 1,
                 schoolName: 'Case Western Reserve University',
                 schoolNameShorthand: 'CWRU',
-                userCount: 1,
+                userCount: 2,
             });
         })
     });
