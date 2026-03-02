@@ -76,7 +76,44 @@ export async function listFriendsHandler(request, reply, fastify) {
 }
 
 export async function pendingFriendRequestsHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7);
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
 
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const pendingFriendRequests = await fastify.prisma.Friend_Requests.findMany({
+        where: {
+            target_user_id: userInfo.user_id,
+            status: "pending"
+        },
+        select: {
+            users_Friend_Requests_initiator_user_idTousers: {
+                select: {
+                    user_id: true,
+                    first_name: true,
+                    last_name: true,
+                    username: true,
+                    email: true,
+                    school: {
+                        select: { school_id: true, school_name: true }
+                    }
+                }
+            }
+        }
+    });
+
+    return pendingFriendRequests.map(friendRequest => ({
+        userId: Number(friendRequest.users_Friend_Requests_initiator_user_idTousers.user_id),
+        firstName: friendRequest.users_Friend_Requests_initiator_user_idTousers.first_name,
+        lastName: friendRequest.users_Friend_Requests_initiator_user_idTousers.last_name,
+        username: friendRequest.users_Friend_Requests_initiator_user_idTousers.username,
+        email: friendRequest.users_Friend_Requests_initiator_user_idTousers.email,
+        schoolId: Number(friendRequest.users_Friend_Requests_initiator_user_idTousers.school.school_id),
+        schoolName: friendRequest.users_Friend_Requests_initiator_user_idTousers.school.school_name,
+    }));
 }
 
 export async function sendFriendRequestHandler(request, reply, fastify) {

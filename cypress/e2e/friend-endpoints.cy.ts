@@ -46,6 +46,7 @@ describe('Friend Endpoints Unit Tests', () => {
         }).then(response => {
             expect(response.status).to.equal(200, "Getting friends list by user ID should have succeeded; got non-success code instead!");
             expect(response.body).to.be.an("array");
+            expect(response.body.length).to.equal(1);
         });
     });
 
