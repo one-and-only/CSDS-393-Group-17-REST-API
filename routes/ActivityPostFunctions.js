@@ -63,8 +63,79 @@ export async function getFeedHandler(request, reply, fastify) {
         return;
     }
 
-    // TODO implement getting posts feed once friending is done
-    reply.status(501);
+    const limit = Math.min(request.query.limit ?? 100, 100);
+    const lastPostId = request.query.lastPostId ?? -1;
+
+    const friendIdsInfo = await fastify.prisma.Friend_Requests.findMany({
+        where: {
+            OR: [
+                {
+                    initiator_user_id: userInfo.user_id,
+                },
+                {
+                    target_user_id: userInfo.user_id
+
+                }
+            ]
+        },
+        select: {
+            users_Friend_Requests_target_user_idTousers: {
+                select: {
+                    user_id: true
+                }
+            },
+            users_Friend_Requests_initiator_user_idTousers: {
+                select: {
+                    user_id: true
+                }
+            }
+        }
+    });
+
+    const friendIds = friendIdsInfo.map(friendIdInfo => friendIdInfo.users_Friend_Requests_target_user_idTousers.user_id === userInfo.user_id ? friendIdInfo.users_Friend_Requests_initiator_user_idTousers.user_id : friendIdInfo.users_Friend_Requests_target_user_idTousers.user_id);
+
+    const posts = await fastify.prisma.User_Activity_Posts.findMany({
+        where: {
+            user_id: {
+                in: friendIds
+            }
+        },
+        select: {
+            post_id: true,
+            post_date: true,
+            post_status: true,
+            users: {
+                select: {
+                    user_id: true
+                }
+            },
+            Category: {
+                select: {
+                    category_name: true
+                }
+            },
+            User_Activity: {
+                select: {
+                    activity_id: true
+                }
+            }
+        },
+        orderBy: {
+            post_date: "desc"
+        },
+        take: limit,
+        cursor: lastPostId !== -1 ? { post_id: lastPostId } : undefined,
+        skip: lastPostId !== -1 ? 1 : undefined
+    });
+
+    return posts.map(post => ({
+        postId: post.post_id,
+        postDate: post.post_date,
+        postStatus: post.post_status,
+        userId: post.users.user_id,
+        categoryName: post.Category.category_name,
+        activityId: post.User_Activity.activity_id
+    }));
 }
 
 export async function getPostByIdHandler(request, reply, fastify) {
