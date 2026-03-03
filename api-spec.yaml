@@ -839,55 +839,45 @@ paths:
       security:
         - BearerAuth: []
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            default: 1
         - name: limit
           in: query
           required: false
           schema:
             type: integer
-            default: 20
+            default: 100
+        - name: lastPostId
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: -1
       responses:
         '200':
           description: Paginated list of posts from friends
           content:
             application/json:
               schema:
-                type: object
-                required: ["posts", "page", "limit", "total"]
-                properties:
-                  posts:
-                    type: array
-                    items:
-                      type: object
-                      required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
-                      properties:
-                        postId:
-                          type: integer
-                        userId:
-                          type: integer
-                        categoryName:
-                          type: string
-                        activityId:
-                          type: integer
-                        postDate:
-                          type: string
-                          format: date-time
-                        postStatus:
-                          type: string
-                          enum: [public, friends, private]
-                        caption:
-                          type: string
-                  page:
-                    type: integer
-                  limit:
-                    type: integer
-                  total:
-                    type: integer
+                type: array
+                items:
+                  type: object
+                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
+                  properties:
+                    postId:
+                      type: integer
+                    userId:
+                      type: integer
+                    categoryName:
+                      type: string
+                    activityId:
+                      type: integer
+                    postDate:
+                      type: string
+                      format: date-time
+                    postStatus:
+                      type: string
+                      enum: [public, friends, private]
+                    caption:
+                      type: string
         '401':
           description: Unauthorized - invalid or missing access token
 
