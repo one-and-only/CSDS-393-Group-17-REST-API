@@ -97,7 +97,7 @@ export async function getFeedHandler(request, reply, fastify) {
     const posts = await fastify.prisma.User_Activity_Posts.findMany({
         where: {
             user_id: {
-                in: friendIds
+                in: [...friendIds, userInfo.user_id]
             }
         },
         select: {
