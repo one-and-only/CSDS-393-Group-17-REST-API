@@ -121,14 +121,14 @@ export async function getFeedHandler(request, reply, fastify) {
             }
         },
         orderBy: {
-            post_date: "desc"
+            post_id: "asc"
         },
         take: limit,
         cursor: lastPostId !== -1 ? { post_id: lastPostId } : undefined,
         skip: lastPostId !== -1 ? 1 : undefined
     });
 
-    return posts.map(post => ({
+    return posts.sort((a, b) => b.post_id - a.post_id).map(post => ({
         postId: post.post_id,
         postDate: post.post_date,
         postStatus: post.post_status,
