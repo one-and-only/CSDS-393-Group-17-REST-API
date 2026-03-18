@@ -354,4 +354,15 @@ export async function unlikePostHandler(request, reply, fastify) {
         reply.status(404);
         return;
     }
+
+    try {
+        await fastify.prisma.Likes.delete({
+            where: {
+                post_id_user_id: {
+                    user_id: userInfo.user_id,
+                    post_id: request.params.id
+                }
+            }
+        });
+    } catch{} // will except if no record found to delete, but this is normal if the user hasn't liked the post
 }
