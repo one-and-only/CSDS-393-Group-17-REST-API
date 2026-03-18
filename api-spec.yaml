@@ -1038,7 +1038,7 @@ paths:
           description: Post not found
     delete:
       summary: Remove a like from a specific post by ID
-      operationId: likePost
+      operationId: unlikePost
       x-speakeasy-group: users.posts
       x-speakeasy-name-override: removeLike
       security:

@@ -277,3 +277,51 @@ export async function deletePostHandler(request, reply, fastify) {
         }
     });
 }
+
+export async function likePostHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const postCheck = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+
+    if (postCheck === null) {
+        reply.status(404);
+        return;
+    }
+}
+
+export async function unlikePostHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const postCheck = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+
+    if (postCheck === null) {
+        reply.status(404);
+        return;
+    }
+}
