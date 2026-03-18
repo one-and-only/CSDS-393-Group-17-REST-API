@@ -57,6 +57,7 @@ model users {
   user_points                                              Int                   @default(0) @db.UnsignedInt
   Friend_Requests_Friend_Requests_target_user_idTousers    Friend_Requests[]     @relation("Friend_Requests_target_user_idTousers")
   Friend_Requests_Friend_Requests_initiator_user_idTousers Friend_Requests[]     @relation("Friend_Requests_initiator_user_idTousers")
+  Likes                                                    Likes[]
   User_Activity                                            User_Activity[]
   User_Activity_Posts                                      User_Activity_Posts[]
   school                                                   school                @relation(fields: [school_id], references: [school_id], onUpdate: Restrict, map: "users_ibfk_1")
@@ -89,6 +90,7 @@ model User_Activity_Posts {
   post_date     DateTime?     @default(now()) @db.DateTime(0)
   post_status   String        @db.VarChar(20)
   caption       String?       @db.Text
+  Likes         Likes[]
   users         users         @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_1")
   Category      Category      @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_2")
   User_Activity User_Activity @relation(fields: [activity_id], references: [activity_id], onUpdate: Restrict, map: "User_Activity_Posts_ibfk_3")
@@ -129,6 +131,18 @@ model Friend_Requests {
 
   @@unique([initiator_user_id, target_user_id], map: "Friend_Requests_pk_2")
   @@index([target_user_id], map: "Friend_Requests_users_user_id_fk")
+}
+
+model Likes {
+  like_id             Int                 @id @default(autoincrement())
+  post_id             Int
+  user_id             BigInt              @db.UnsignedBigInt
+  created_at          DateTime            @default(now()) @db.Timestamp(0)
+  User_Activity_Posts User_Activity_Posts @relation(fields: [post_id], references: [post_id], onUpdate: Restrict, map: "Likes_User_Activity_Posts_post_id_fk")
+  users               users               @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "Likes_users_user_id_fk")
+
+  @@unique([post_id, user_id], map: "Likes_pk_2")
+  @@index([user_id], map: "Likes_users_user_id_fk")
 }
 
 enum Friend_Requests_status {
