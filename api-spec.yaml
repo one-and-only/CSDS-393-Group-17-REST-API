@@ -6,7 +6,7 @@ openapi: 3.0.0
 info:
   title: Sensei Productivity REST API
   description: REST API for the Sensei Productivity social media app.
-  version: 1.5.0
+  version: 1.7.0
 servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
@@ -805,7 +805,7 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
+                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
                   properties:
                     postId:
                       type: integer
@@ -823,6 +823,8 @@ paths:
                       enum: [public, friends, private]
                     caption:
                       type: string
+                    likes:
+                      type: integer
         '401':
           description: Unauthorized - invalid or missing access token
         '403':
@@ -860,7 +862,7 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
+                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
                   properties:
                     postId:
                       type: integer
@@ -878,6 +880,8 @@ paths:
                       enum: [public, friends, private]
                     caption:
                       type: string
+                    likes:
+                      type: integer
         '401':
           description: Unauthorized - invalid or missing access token
 
@@ -902,7 +906,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus"]
+                required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
                 properties:
                   postId:
                     type: integer
@@ -920,6 +924,8 @@ paths:
                     enum: [public, friends, private]
                   caption:
                     type: string
+                  likes:
+                    type: integer
         '401':
           description: Unauthorized - invalid or missing access token
         '403':
@@ -1006,6 +1012,48 @@ paths:
           description: Unauthorized - invalid or missing access token
         '403':
           description: Forbidden - this post belongs to another user
+        '404':
+          description: Post not found
+  
+  /api/v1/posts/{id}/like:
+    patch:
+      summary: Like a specific post by ID
+      operationId: likePost
+      x-speakeasy-group: users.posts
+      x-speakeasy-name-override: like
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully liked post
+        '401':
+          description: Unauthorized - invalid or missing access token
+        '404':
+          description: Post not found
+    delete:
+      summary: Remove a like from a specific post by ID
+      operationId: unlikePost
+      x-speakeasy-group: users.posts
+      x-speakeasy-name-override: removeLike
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully removed liked from post or was not liked in the first place
+        '401':
+          description: Unauthorized - invalid or missing access token
         '404':
           description: Post not found
 

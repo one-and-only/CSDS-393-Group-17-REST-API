@@ -1,5 +1,15 @@
 import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
+//! Note: this function safely assumes that
+// a valid post with `postId` exists in the DB
+async function getLikesForPost(postId, prisma) {
+    return await prisma.Likes.count({
+        where: {
+            post_id: postId
+        }
+    });
+}
+
 export async function getUserPostsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -43,15 +53,16 @@ export async function getUserPostsHandler(request, reply, fastify) {
         }
     });
 
-    return userPosts.map(post => ({
+    return await Promise.all(userPosts.map(async post => ({
         postId: post.post_id,
         userId: userInfo.user_id,
         categoryName: post.category_name,
         activityId: post.activity_id,
         postDate: post.post_date,
         postStatus: post.post_status,
-        caption: post.caption
-    }));
+        caption: post.caption,
+        likes: await getLikesForPost(post.post_id, fastify.prisma)
+    })));
 }
 
 export async function getFeedHandler(request, reply, fastify) {
@@ -128,14 +139,15 @@ export async function getFeedHandler(request, reply, fastify) {
         skip: lastPostId !== -1 ? 1 : undefined
     });
 
-    return posts.sort((a, b) => b.post_id - a.post_id).map(post => ({
+    return await Promise.all(posts.sort((a, b) => b.post_id - a.post_id).map(async post => ({
         postId: post.post_id,
         postDate: post.post_date,
         postStatus: post.post_status,
         userId: post.users.user_id,
         categoryName: post.Category.category_name,
-        activityId: post.User_Activity.activity_id
-    }));
+        activityId: post.User_Activity.activity_id,
+        likes: await getLikesForPost(post.post_id, fastify.prisma)
+    })));
 }
 
 export async function getPostByIdHandler(request, reply, fastify) {
@@ -181,7 +193,8 @@ export async function getPostByIdHandler(request, reply, fastify) {
         activityId: post.activity_id,
         postDate: post.post_date,
         postStatus: post.post_status,
-        caption: post.caption
+        caption: post.caption,
+        likes: await getLikesForPost(post.post_id, fastify.prisma)
     };
 }
 
@@ -276,4 +289,80 @@ export async function deletePostHandler(request, reply, fastify) {
             post_id: request.params.id
         }
     });
+}
+
+export async function likePostHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const postCheck = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+
+    if (postCheck === null) {
+        reply.status(404);
+        return;
+    }
+
+    const likeCheck = await fastify.prisma.Likes.findFirst({
+        where: {
+            post_id: request.params.id,
+            user_id: userInfo.user_id
+        }
+    });
+
+    // like only if user hasn't liked the post yet
+    if (likeCheck === null) {
+        await fastify.prisma.Likes.create({
+            data: {
+                post_id: request.params.id,
+                user_id: userInfo.user_id
+            }
+        });
+    }
+}
+
+export async function unlikePostHandler(request, reply, fastify) {
+    const accessToken = (request.headers.authorization ?? "").substring(7)
+    const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
+
+    if (userInfo === null) {
+        reply.status(401);
+        return;
+    }
+
+    const postCheck = await fastify.prisma.User_Activity_Posts.findFirst({
+        where: {
+            post_id: request.params.id
+        },
+        select: {
+            user_id: true
+        }
+    });
+
+    if (postCheck === null) {
+        reply.status(404);
+        return;
+    }
+
+    try {
+        await fastify.prisma.Likes.delete({
+            where: {
+                post_id_user_id: {
+                    user_id: userInfo.user_id,
+                    post_id: request.params.id
+                }
+            }
+        });
+    } catch{} // will except if no record found to delete, but this is normal if the user hasn't liked the post
 }

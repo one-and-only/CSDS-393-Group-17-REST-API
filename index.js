@@ -44,6 +44,8 @@ const handler = {
   getPostById: ActivityPostFunctions.getPostByIdHandler,
   updatePost: ActivityPostFunctions.updatePostHandler,
   deletePost: ActivityPostFunctions.deletePostHandler,
+  likePost: ActivityPostFunctions.likePostHandler,
+  unlikePost: ActivityPostFunctions.unlikePostHandler,
   listFriends: FriendFunctions.listFriendsHandler,
   sendFriendRequest: FriendFunctions.sendFriendRequestHandler,
   acceptFriendRequest: FriendFunctions.acceptFriendRequestHandler,
