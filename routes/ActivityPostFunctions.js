@@ -313,6 +313,23 @@ export async function likePostHandler(request, reply, fastify) {
         reply.status(404);
         return;
     }
+
+    const likeCheck = await fastify.prisma.Likes.findFirst({
+        where: {
+            post_id: request.params.id,
+            user_id: userInfo.user_id
+        }
+    });
+
+    // like only if user hasn't liked the post yet
+    if (likeCheck === null) {
+        await fastify.prisma.Likes.create({
+            data: {
+                post_id: request.params.id,
+                user_id: userInfo.user_id
+            }
+        });
+    }
 }
 
 export async function unlikePostHandler(request, reply, fastify) {
