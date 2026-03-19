@@ -291,6 +291,8 @@ paths:
                     userCount:
                       type: integer
 
+  /api/v1/schools/leaderboard
+
   /api/v1/schools/{id}:
     get:
       summary: Get a school's details by ID
