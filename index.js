@@ -26,6 +26,7 @@ const handler = {
   deleteUser: UserFuctions.deleteUserHandler,
   listSchools: SchoolFunctions.listSchoolsHandler,
   getSchoolById: SchoolFunctions.getSchoolByIdHandler,
+  getTopSchools: SchoolFunctions.getTopSchoolsHandler,
   listCategories: CategoryFunctions.listCategoriesHandler,
   createCategory: CategoryFunctions.createCategoryHandler,
   updateCategory: CategoryFunctions.updateCategoryHandler,

@@ -49,3 +49,53 @@ export async function getSchoolByIdHandler(request, reply, fastify) {
         userCount: school._count.users
     };
 }
+
+// authored with help from Claude
+export async function getTopSchoolsHandler(request, reply, fastify) {
+    if (typeof request.headers.authorization !== "string") {
+        reply.status(401);
+        return;
+    }
+    const accessToken = request.headers.authorization.substring(7);
+    const user = await fastify.prisma.users.findFirst({
+        select: { user_id: true },
+        where: { access_token: accessToken }
+    });
+    if (user === null) {
+        reply.status(401);
+        return;
+    }
+
+    const limit = request.query.limit ?? 10;
+
+    const schools = await fastify.prisma.school.findMany({
+        select: {
+            school_name: true,
+            school_name_shorthand: true,
+            users: {
+                select: {
+                    User_Activity_Posts: {
+                        select: {
+                            Category: {
+                                select: { category_weight: true }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        take: limit
+    });
+
+    const ranked = schools.map(school => {
+        const points = school.users.flatMap(u => u.User_Activity_Posts)
+            .reduce((sum, post) => sum + post.Category.category_weight, 0);
+        return {
+            schoolName: school.school_name,
+            schoolNameShorthand: school.school_name_shorthand,
+            points
+        };
+    }).sort((a, b) => b.points - a.points);
+
+    return ranked;
+}
