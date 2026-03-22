@@ -6,7 +6,7 @@ openapi: 3.0.0
 info:
   title: Sensei Productivity REST API
   description: REST API for the Sensei Productivity social media app.
-  version: 1.7.0
+  version: 1.8.0
 servers:
   - url: https://csds393-group17-rest-api.aurora-interactive.online
     description: Primary production server
@@ -805,7 +805,7 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
+                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes", "likedByCurrentUser"]
                   properties:
                     postId:
                       type: integer
@@ -825,6 +825,8 @@ paths:
                       type: string
                     likes:
                       type: integer
+                    likedByCurrentUser:
+                      type: boolean
         '401':
           description: Unauthorized - invalid or missing access token
         '403':
@@ -862,7 +864,7 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
+                  required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes", "likedByCurrentUser"]
                   properties:
                     postId:
                       type: integer
@@ -882,6 +884,8 @@ paths:
                       type: string
                     likes:
                       type: integer
+                    likedByCurrentUser:
+                      type: boolean
         '401':
           description: Unauthorized - invalid or missing access token
 
@@ -906,7 +910,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes"]
+                required: ["postId", "userId", "categoryName", "activityId", "postDate", "postStatus", "likes", "likedByCurrentUser"]
                 properties:
                   postId:
                     type: integer
@@ -926,6 +930,8 @@ paths:
                     type: string
                   likes:
                     type: integer
+                  likedByCurrentUser:
+                    type: boolean
         '401':
           description: Unauthorized - invalid or missing access token
         '403':
