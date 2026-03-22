@@ -73,7 +73,8 @@ export async function getUserPostsHandler(request, reply, fastify) {
         postDate: post.post_date,
         postStatus: post.post_status,
         caption: post.caption,
-        likes: await getLikesForPost(post.post_id, fastify.prisma)
+        likes: await getLikesForPost(post.post_id, fastify.prisma),
+        likedByCurrentUser: userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
     })));
 }
 
@@ -158,7 +159,8 @@ export async function getFeedHandler(request, reply, fastify) {
         userId: post.users.user_id,
         categoryName: post.Category.category_name,
         activityId: post.User_Activity.activity_id,
-        likes: await getLikesForPost(post.post_id, fastify.prisma)
+        likes: await getLikesForPost(post.post_id, fastify.prisma),
+        likedByCurrentUser: userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
     })));
 }
 
@@ -206,7 +208,8 @@ export async function getPostByIdHandler(request, reply, fastify) {
         postDate: post.post_date,
         postStatus: post.post_status,
         caption: post.caption,
-        likes: await getLikesForPost(post.post_id, fastify.prisma)
+        likes: await getLikesForPost(post.post_id, fastify.prisma),
+        likedByCurrentUser: userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
     };
 }
 
