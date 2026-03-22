@@ -10,6 +10,18 @@ async function getLikesForPost(postId, prisma) {
     });
 }
 
+async function userHasAlreadyLikedPost(postId, userId, prisma) {
+    return (await prisma.Likes.findFirst({
+        where: {
+            post_id: postId,
+            user_id: userId
+        },
+        select: {
+            like_id: true
+        }
+    })) !== null;
+}
+
 export async function getUserPostsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -314,15 +326,8 @@ export async function likePostHandler(request, reply, fastify) {
         return;
     }
 
-    const likeCheck = await fastify.prisma.Likes.findFirst({
-        where: {
-            post_id: request.params.id,
-            user_id: userInfo.user_id
-        }
-    });
-
     // like only if user hasn't liked the post yet
-    if (likeCheck === null) {
+    if (!(await userHasAlreadyLikedPost(request.params.id, userInfo.user_id, fastify.prisma))) {
         await fastify.prisma.Likes.create({
             data: {
                 post_id: request.params.id,
