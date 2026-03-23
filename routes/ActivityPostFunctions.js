@@ -161,7 +161,7 @@ export async function getFeedHandler(request, reply, fastify) {
         categoryName: post.Category.category_name,
         activityId: post.User_Activity.activity_id,
         likes: await getLikesForPost(post.post_id, fastify.prisma),
-        likedByCurrentUser: userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
+        likedByCurrentUser: await userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
     })));
 }
 
