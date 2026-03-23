@@ -39,6 +39,7 @@ export async function getUserPostsHandler(request, reply, fastify) {
             user_id: true
         }
     });
+
     if (targetExistsCheck === null) {
         reply.status(404);
         return;
@@ -209,7 +210,7 @@ export async function getPostByIdHandler(request, reply, fastify) {
         postStatus: post.post_status,
         caption: post.caption,
         likes: await getLikesForPost(post.post_id, fastify.prisma),
-        likedByCurrentUser: userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
+        likedByCurrentUser: await userHasAlreadyLikedPost(post.post_id, userInfo.user_id, fastify.prisma)
     };
 }
 
