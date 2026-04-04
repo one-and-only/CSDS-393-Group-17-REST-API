@@ -1,8 +1,11 @@
-import Fastify from 'fastify';
-import oasFastify from '@aurora-interactive/oas-fastify';
-import { prisma } from './lib/prisma.js';
-import { load as yamlLoad } from 'js-yaml';
-import { readFileSync } from 'node:fs';
+import Fastify from "fastify";
+import oasFastify from "@aurora-interactive/oas-fastify";
+import { prisma } from "./lib/prisma.js";
+import { load as yamlLoad } from "js-yaml";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import express from "express";
 
 import * as UserFuctions from "./routes/UserFunctions.js";
 import * as SchoolFunctions from "./routes/SchoolFunctions.js";
@@ -14,7 +17,11 @@ import * as FriendFunctions from "./routes/FriendFunctions.js";
 const spec = yamlLoad(readFileSync("./api-spec.yaml"));
 
 // workaround for fastify spec -> route registrar
-spec.$id = '$';
+spec.$id = "$";
+
+const app = express();
+const server = createServer(app);
+const io = new Server(server);
 
 const fastify = Fastify({
   logger: false
@@ -57,6 +64,14 @@ const handler = {
 fastify.register(oasFastify, { spec, handler });
 
 fastify.prisma = prisma;
+
+io.on('connection', (socket) => {
+  socket.send("Hey! You are now receiving real-time messaging events for Sensei Productivity. Glad to have you in :P");
+});
+
+server.listen(7654, "0.0.0.0", () => {
+  console.log('Websocket messaging running at http://0.0.0.0:7654');
+});
 
 try {
   await fastify.listen({ host: "0.0.0.0", port: 3000 })
