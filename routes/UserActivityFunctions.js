@@ -1,4 +1,4 @@
-import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
+import { getUserAuthInfo, areUsersFriends, friendsOfUserById } from "../lib/users.js";
 
 export async function getUserActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
@@ -203,6 +203,15 @@ export async function updateActivityHandler(request, reply, fastify) {
     if (currentActivity.user_id !== userInfo.user_id) {
         reply.status(403);
         return;
+    }
+
+    if (currentActivity.activity_status === "active" && request.body.activityStatus === "completed") {
+        currentActivity.user_id = Number(currentActivity.user_id);
+        const friends = await friendsOfUserById(fastify.prisma, userInfo.user_id);
+        for (const friendObj of friends) {
+            const friend = (friendObj.users_Friend_Requests_initiator_user_idTousers.user_id === userInfo.user_id ? friendObj.users_Friend_Requests_target_user_idTousers : friendObj.users_Friend_Requests_initiator_user_idTousers).username;
+            fastify.socketio.to(friend).emit("userPost", currentActivity); // instantly propagate the post to all the user's friend for the post feed
+        }
     }
 
     const targetActivityStatus = request.body.activityStatus ?? currentActivity.activity_status;

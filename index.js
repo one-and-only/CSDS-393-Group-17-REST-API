@@ -68,6 +68,16 @@ fastify.prisma = prisma;
 
 io.on('connection', (socket) => {
   socket.send("Hey! You are now receiving real-time messaging events for Sensei Productivity. Glad to have you in :P");
+
+  socket.on("loginAs", username => {
+    if (typeof username !== "string") {
+      socket.send("The username which was provided is not a string");
+      return;
+    }
+
+    socket.join(username);
+    socket.send(`Successfully logged in as ${username}`);
+  })
 });
 
 server.listen(7654, "0.0.0.0", () => {
