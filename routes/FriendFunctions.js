@@ -1,4 +1,4 @@
-import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
+import { getUserAuthInfo, areUsersFriends, friendsOfUserById } from "../lib/users.js";
 
 export async function listFriendsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
@@ -22,40 +22,7 @@ export async function listFriendsHandler(request, reply, fastify) {
         return;
     }
 
-    const friendsList = await fastify.prisma.Friend_Requests.findMany({
-        where: {
-            OR: [
-                { initiator_user_id: request.params.id, status: "accepted" },
-                { target_user_id: request.params.id, status: "accepted" }
-            ]
-        },
-        select: {
-            users_Friend_Requests_initiator_user_idTousers: {
-                select: {
-                    user_id: true,
-                    first_name: true,
-                    last_name: true,
-                    username: true,
-                    email: true,
-                    school: {
-                        select: { school_id: true, school_name: true }
-                    }
-                }
-            },
-            users_Friend_Requests_target_user_idTousers: {
-                select: {
-                    user_id: true,
-                    first_name: true,
-                    last_name: true,
-                    username: true,
-                    email: true,
-                    school: {
-                        select: { school_id: true, school_name: true }
-                    }
-                }
-            }
-        }
-    });
+    const friendsList = await friendsOfUserById(fastify.prisma, request.params.id);
 
     return friendsList.map(friendEntry => {
         // determine which side of the relationship is the friend (not the current user)
