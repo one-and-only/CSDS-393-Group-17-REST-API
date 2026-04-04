@@ -66,17 +66,17 @@ model users {
 }
 
 model User_Activity {
-  activity_id              Int                   @id @default(autoincrement())
-  user_id                  BigInt                @db.UnsignedBigInt
-  category_name            String                @db.VarChar(50)
-  activity_start_timestamp DateTime?             @default(now()) @db.Timestamp(0)
-  activity_status          String                @default("active") @db.VarChar(20)
-  activity_deadline        DateTime              @db.DateTime(0)
-  details                  String?               @db.Text
-  is_private               Boolean               @default(false)
-  users                    users                 @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
-  Category                 Category              @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
-  User_Activity_Posts      User_Activity_Posts[]
+  activity_id              Int                  @id @default(autoincrement())
+  user_id                  BigInt               @db.UnsignedBigInt
+  category_name            String               @db.VarChar(50)
+  activity_start_timestamp DateTime?            @default(now()) @db.Timestamp(0)
+  activity_status          String               @default("active") @db.VarChar(20)
+  activity_deadline        DateTime             @db.DateTime(0)
+  details                  String?              @db.Text
+  is_private               Boolean              @default(false)
+  users                    users                @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "User_Activity_ibfk_1")
+  Category                 Category             @relation(fields: [category_name], references: [category_name], onUpdate: Restrict, map: "User_Activity_ibfk_2")
+  User_Activity_Posts      User_Activity_Posts?
 
   @@index([category_name], map: "category_name")
   @@index([user_id], map: "user_id")
@@ -86,7 +86,7 @@ model User_Activity_Posts {
   post_id       Int           @id @default(autoincrement())
   user_id       BigInt        @db.UnsignedBigInt
   category_name String        @db.VarChar(50)
-  activity_id   Int
+  activity_id   Int           @unique(map: "User_Activity_Posts_pk")
   post_date     DateTime?     @default(now()) @db.DateTime(0)
   post_status   String        @db.VarChar(20)
   caption       String?       @db.Text
