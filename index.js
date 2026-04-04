@@ -73,6 +73,8 @@ server.listen(7654, "0.0.0.0", () => {
   console.log('Websocket messaging running at http://0.0.0.0:7654');
 });
 
+fastify.socketio = io;
+
 try {
   await fastify.listen({ host: "0.0.0.0", port: 3000 })
 } catch (err) {
