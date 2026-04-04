@@ -206,6 +206,22 @@ export async function updateActivityHandler(request, reply, fastify) {
     }
 
     if (currentActivity.activity_status === "active" && request.body.activityStatus === "completed") {
+        await fastify.prisma.User_Activity_Posts.create({
+            data: {
+                post_status: "public",
+                caption: currentActivity.details,
+                users: {
+                    connect: { user_id: userInfo.user_id }
+                },
+                Category: {
+                    connect: { category_name: currentActivity.category_name }
+                },
+                User_Activity: {
+                    connect: { activity_id: request.params.id }
+                }
+            }
+        });
+
         currentActivity.user_id = Number(currentActivity.user_id);
         const friends = await friendsOfUserById(fastify.prisma, userInfo.user_id);
         for (const friendObj of friends) {
