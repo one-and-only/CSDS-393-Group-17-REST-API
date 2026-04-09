@@ -9,3 +9,4 @@ cypress/**.js
 cypress/**.map
 cypress/**.d.ts
 .env.test.export
+.env.export

@@ -316,9 +316,11 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: ["schoolName", "points"]
+                  required: ["schoolName", "schoolNameShorthand", "points"]
                   properties:
                     schoolName:
+                      type: string
+                    schoolNameShorthand:
                       type: string
                     points:
                       type: integer
