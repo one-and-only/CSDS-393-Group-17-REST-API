@@ -37,7 +37,7 @@ describe('School Endpoints Unit Tests', () => {
             url: "schools/leaderboard",
             failOnStatusCode: false
         }).then(response => {
-            expect(response.status).to.equal(400, "Getting leaderboard without auth token should have failed with HTTP 401; got different code instead!");
+            expect(response.status).to.equal(400, "Getting leaderboard without auth token should have failed with HTTP 400; got different code instead!");
         })
     });
 
