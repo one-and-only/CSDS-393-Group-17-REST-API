@@ -1,5 +1,9 @@
 REST API for social media productivity app, powered by Fastify.
 
+<br /><br />
+> [!IMPORTANT]
+> This REST API is only meant to be set up internally. No setup instructions have been endorsed. This is strictly a transitive architectural dependency of the React Native UI/Mobile App.
+
 ## Use of AI
 
 ### Major Workflow and Choices:
