@@ -1,5 +1,11 @@
 import { getUserAuthInfo, areUsersFriends, friendsOfUserById } from "../lib/users.js";
 
+/**
+ * API route handler to get user's activities
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getUserActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const targetUserId = request.params.id;
@@ -46,6 +52,12 @@ export async function getUserActivitiesHandler(request, reply, fastify) {
     }));
 }
 
+/**
+ * API route handler to get activities for current user
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function listActivitiesHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -76,6 +88,13 @@ export async function listActivitiesHandler(request, reply, fastify) {
     }));
 }
 
+/**
+ * API route handler to create an activity
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ * @returns 
+ */
 export async function createActivityHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -120,6 +139,12 @@ export async function createActivityHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to get an activity
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getActivityByIdHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -166,6 +191,12 @@ export async function getActivityByIdHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to update an activity
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function updateActivityHandler(request, reply, fastify) {
     if (Object.keys(request.body).length === 0) {
         reply.status(400);
@@ -259,6 +290,12 @@ export async function updateActivityHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to delete an activity
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function deleteActivityHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);

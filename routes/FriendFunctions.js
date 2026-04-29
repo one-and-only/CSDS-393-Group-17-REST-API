@@ -1,5 +1,11 @@
 import { getUserAuthInfo, areUsersFriends, friendsOfUserById } from "../lib/users.js";
 
+/**
+ * API route handler to get friends list
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function listFriendsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -42,6 +48,12 @@ export async function listFriendsHandler(request, reply, fastify) {
     });
 }
 
+/**
+ * API route handler to list pending friend requests
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function pendingFriendRequestsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -83,6 +95,12 @@ export async function pendingFriendRequestsHandler(request, reply, fastify) {
     }));
 }
 
+/**
+ * API route handler to send a friend request
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function sendFriendRequestHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -124,6 +142,12 @@ export async function sendFriendRequestHandler(request, reply, fastify) {
 // TODO move the core functionality code to a separate
 // library function since accept and reject friend request
 // are both very similar
+/**
+ * API route handler to accept a friend request
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function acceptFriendRequestHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -159,6 +183,12 @@ export async function acceptFriendRequestHandler(request, reply, fastify) {
     });
 }
 
+/**
+ * API route handler to reject a friend request
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function rejectFriendRequestHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -191,6 +221,12 @@ export async function rejectFriendRequestHandler(request, reply, fastify) {
     });
 }
 
+/**
+ * API route handler to remove a friend
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function removeFriendHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7);
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);

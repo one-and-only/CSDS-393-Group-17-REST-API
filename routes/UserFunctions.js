@@ -1,6 +1,12 @@
 import { hash as passwordHash, verify as verifyPassword } from "@node-rs/argon2";
 import { randomBytes } from "node:crypto";
 
+/**
+ * get user's profile
+ * @param prisma 
+ * @param {number} userId 
+ * @param {string} accessToken 
+ */
 async function getUserProfile(prisma, userId = null, accessToken = null) {
     return await prisma.users.findFirst({
         where: {
@@ -24,6 +30,12 @@ async function getUserProfile(prisma, userId = null, accessToken = null) {
     });
 }
 
+/**
+ * API route handler to login
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function loginHandler(request, reply, fastify) {
     const { username, password } = request.body;
 
@@ -52,6 +64,12 @@ export async function loginHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to sign up
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function signupHandler(request, reply, fastify) {
     const { firstName, lastName, school: schoolString, username, email, password } = request.body;
 
@@ -86,6 +104,12 @@ export async function signupHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to get current user info
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getCurrentUserHandler(request, reply, fastify) {
     if (typeof request.headers.authorization !== "string") {
         reply.status(401);
@@ -111,6 +135,12 @@ export async function getCurrentUserHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to get public user by ID
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getUserByIdHandler(request, reply, fastify) {
     const userId = request.params.id;
     if (typeof userId !== "number") {
@@ -135,6 +165,12 @@ export async function getUserByIdHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to update user profile
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function updateUserHandler(request, reply, fastify) {
     if (typeof request.params.id !== "number") {
         reply.status(404);
@@ -208,6 +244,12 @@ export async function updateUserHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to soft-delete user
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function deleteUserHandler(request, reply, fastify) {
     if (typeof request.params.id !== "number") {
         reply.status(404);

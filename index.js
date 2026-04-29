@@ -27,6 +27,7 @@ const fastify = Fastify({
   logger: false
 });
 
+// assign route handlers to api spec operation IDs
 const handler = {
   userLogin: UserFuctions.loginHandler,
   userSignup: UserFuctions.signupHandler,
@@ -66,6 +67,7 @@ fastify.register(oasFastify, { spec, handler });
 
 fastify.prisma = prisma;
 
+// core functionality for message streaming
 io.on('connection', (socket) => {
   socket.send("Hey! You are now receiving real-time messaging events for Sensei Productivity. Glad to have you in :P");
 

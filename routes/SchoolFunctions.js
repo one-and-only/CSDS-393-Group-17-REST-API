@@ -1,3 +1,9 @@
+/**
+ * API route handler to get list of schools
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function listSchoolsHandler(request, reply, fastify) {
     const schools = await fastify.prisma.school.findMany({
         select: {
@@ -20,6 +26,12 @@ export async function listSchoolsHandler(request, reply, fastify) {
     }));
 }
 
+/**
+ * API route handler to get information about a school
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getSchoolByIdHandler(request, reply, fastify) {
     const school = await fastify.prisma.school.findFirst({
         select: {
@@ -51,6 +63,13 @@ export async function getSchoolByIdHandler(request, reply, fastify) {
 }
 
 // authored with help from Claude
+/**
+ * API route handler to get school leaderboard
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ * @returns 
+ */
 export async function getTopSchoolsHandler(request, reply, fastify) {
     if (typeof request.headers.authorization !== "string") {
         reply.status(401);

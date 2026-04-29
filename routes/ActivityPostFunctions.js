@@ -2,6 +2,12 @@ import { getUserAuthInfo, areUsersFriends } from "../lib/users.js";
 
 //! Note: this function safely assumes that
 // a valid post with `postId` exists in the DB
+/**
+ * Get like count for a post
+ * @param {number} postId 
+ * @param prisma 
+ * @returns {Promise<number>}
+ */
 async function getLikesForPost(postId, prisma) {
     return await prisma.Likes.count({
         where: {
@@ -10,6 +16,13 @@ async function getLikesForPost(postId, prisma) {
     });
 }
 
+/**
+ * Check if user has already liked a post
+ * @param {number} postId 
+ * @param {number} userId 
+ * @param prisma 
+ * @returns {Promise<boolean>}
+ */
 async function userHasAlreadyLikedPost(postId, userId, prisma) {
     return (await prisma.Likes.findFirst({
         where: {
@@ -22,6 +35,12 @@ async function userHasAlreadyLikedPost(postId, userId, prisma) {
     })) !== null;
 }
 
+/**
+ * API route handler to get user's posts
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getUserPostsHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -79,6 +98,12 @@ export async function getUserPostsHandler(request, reply, fastify) {
     })));
 }
 
+/**
+ * API route handler to get the social feed
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getFeedHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -165,6 +190,12 @@ export async function getFeedHandler(request, reply, fastify) {
     })));
 }
 
+/**
+ * API route handler to get post py post ID
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function getPostByIdHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -214,6 +245,12 @@ export async function getPostByIdHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to update a post
+ * @param request 
+ * @param reply 
+ * @param fastify
+ */
 export async function updatePostHandler(request, reply, fastify) {
     if (Object.keys(request.body).length === 0) {
         reply.status(400);
@@ -272,6 +309,12 @@ export async function updatePostHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to delete a post
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function deletePostHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -307,6 +350,12 @@ export async function deletePostHandler(request, reply, fastify) {
     });
 }
 
+/**
+ * API route handler to like a post
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function likePostHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);
@@ -341,6 +390,12 @@ export async function likePostHandler(request, reply, fastify) {
     }
 }
 
+/**
+ * API route handler to unlike a post
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function unlikePostHandler(request, reply, fastify) {
     const accessToken = (request.headers.authorization ?? "").substring(7)
     const userInfo = await getUserAuthInfo(fastify.prisma, accessToken);

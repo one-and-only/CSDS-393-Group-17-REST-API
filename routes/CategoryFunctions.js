@@ -1,3 +1,9 @@
+/**
+ * Check whether the user is authenticated
+ * @param prisma 
+ * @param {string} accessToken 
+ * @returns {Promise<boolean>}
+ */
 async function isUserAuthed(prisma, accessToken) {
     const userIdInfo = await prisma.users.findFirst({
         select: {
@@ -15,6 +21,12 @@ async function isUserAuthed(prisma, accessToken) {
     return true;
 }
 
+/**
+ * Check whether user is authorized to access endpoints for admin-level category work
+ * @param prisma 
+ * @param {string} accessToken 
+ * @returns {Promise<boolean>}
+ */
 async function userCanAccessPrivateCategoryEndpoints(prisma, accessToken) {
     const userInfo = await prisma.users.findFirst({
         select: {
@@ -32,6 +44,12 @@ async function userCanAccessPrivateCategoryEndpoints(prisma, accessToken) {
     return true;
 }
 
+/**
+ * API route handler to get list of categories
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function listCategoriesHandler(request, reply, fastify) {
     if (!(await isUserAuthed(fastify.prisma, request.headers.authorization.substring(7)))) {
         reply.status(401);
@@ -55,6 +73,12 @@ export async function listCategoriesHandler(request, reply, fastify) {
     }));
 }
 
+/**
+ * API route handler to create a category
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function createCategoryHandler(request, reply, fastify) {
     if (typeof request.headers.authorization === "undefined") {
         reply.status(401);
@@ -89,6 +113,12 @@ export async function createCategoryHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to update a category
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function updateCategoryHandler(request, reply, fastify) {
     if (Object.keys(request.body).length === 0) {
         reply.status(400);
@@ -149,6 +179,12 @@ export async function updateCategoryHandler(request, reply, fastify) {
     };
 }
 
+/**
+ * API route handler to delete a category
+ * @param request 
+ * @param reply 
+ * @param fastify 
+ */
 export async function deleteCategoryHandler(request, reply, fastify) {
     if (typeof request.headers.authorization === "undefined") {
         reply.status(401);
